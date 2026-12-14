@@ -15,6 +15,7 @@ import {
 } from '@/game';
 import { Avatar, BigTitle, Button, Screen, cx } from '@/components/ui';
 import { Confetti, TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
+import { rankScores } from '@/components/recap';
 
 const SPLASH: Record<Verdict, { emoji: string; title: string; className: string }> = {
   correct: { emoji: '🎉', title: 'Nailed it!', className: 'bg-success' },
@@ -37,6 +38,7 @@ export default function TurnResultScreen() {
   const nameOf = (id: string) =>
     getPlayer(state, id)?.name ?? getTeam(state, id as TeamId)?.name ?? 'Someone';
   const scores = getScores(state);
+  const ranks = rankScores(scores);
   const last = isLastTurn(state);
   const nextRecorder = getPlayer(state, getNextTurn(state)?.recorderId)?.name;
 
@@ -89,9 +91,16 @@ export default function TurnResultScreen() {
                 )}
               >
                 <span className="w-6 text-center font-display text-lead font-bold text-muted tabular-nums">
-                  {i + 1}
+                  {ranks[i]}
                 </span>
-                <Avatar name={row.name} size="sm" />
+                {row.isTeam ? (
+                  <span
+                    aria-hidden="true"
+                    className={cx('size-10 shrink-0 rounded-full', row.id === 'A' ? 'bg-team-a' : 'bg-team-b')}
+                  />
+                ) : (
+                  <Avatar name={row.name} size="sm" />
+                )}
                 <span className="min-w-0 flex-1 truncate font-display text-lead font-semibold">{row.name}</span>
                 {awardedIds.has(row.id) && (
                   <span className="font-display text-body font-bold text-accent">

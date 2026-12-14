@@ -55,7 +55,8 @@ export default function HomeScreen() {
         <Wordmark className="pt-6" />
         <div className="flex max-w-sm flex-col gap-3">
           <p className="font-display text-title font-bold leading-tight text-ink text-balance">
-            Say it. Flip it. <span className="text-accent">Copy it.</span>
+            <span className="whitespace-nowrap">Say it.</span> <span className="whitespace-nowrap">Flip it.</span>{' '}
+            <span className="whitespace-nowrap text-accent">Copy it.</span>
           </p>
           <p className="text-lead text-muted text-balance">
             The pass-the-phone game where you mimic backwards gibberish and guess what it really said.

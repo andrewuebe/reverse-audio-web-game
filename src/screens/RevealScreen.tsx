@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { usePlayback } from '@/audio';
-import { PlayButton } from '@/components/audio';
+import { PlayButton, PlayIcon } from '@/components/audio';
 import { getCurrentTurn, getTurnClips, getTurnPeople, useGame, type Verdict } from '@/game';
 import { BigTitle, Button, Card, Pill, Screen, cx } from '@/components/ui';
 import { TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
@@ -15,10 +15,25 @@ const STEPS: Array<{ n: Step; label: string }> = [
   { n: 3, label: 'Judge' },
 ];
 
-const VERDICTS: Array<{ verdict: Verdict; emoji: string; label: string; className: string }> = [
-  { verdict: 'correct', emoji: '✅', label: 'Nailed it', className: 'bg-success' },
-  { verdict: 'close', emoji: '🤏', label: 'Close', className: 'bg-warn' },
-  { verdict: 'miss', emoji: '❌', label: 'Nope', className: 'bg-danger' },
+// Glyphs are dark strokes (currentColor = on-color): colour emoji vanished on their same-colour fills.
+const GLYPH_PATHS: Record<Verdict, string> = {
+  correct: 'M5 12.5l4.5 4.5L19 7',
+  close: 'M4 14c2.5-4 5.5-4 8 0s5.5 4 8 0',
+  miss: 'M6 6l12 12M18 6L6 18',
+};
+
+function VerdictGlyph({ verdict }: { verdict: Verdict }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-10" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d={GLYPH_PATHS[verdict]} />
+    </svg>
+  );
+}
+
+const VERDICTS: Array<{ verdict: Verdict; label: string; className: string }> = [
+  { verdict: 'correct', label: 'Nailed it', className: 'bg-success' },
+  { verdict: 'close', label: 'Close', className: 'bg-warn' },
+  { verdict: 'miss', label: 'Nope', className: 'bg-danger' },
 ];
 
 function StepDots({ step }: { step: Step }) {
@@ -52,6 +67,10 @@ export default function RevealScreen() {
   if (!turn) return null;
   const a = recorder?.name || 'Recorder';
   const b = imitator?.name || 'Copycat';
+  // Short names stay on one line at hero size; long ones drop to title size so they can wrap.
+  const shortName = b.length <= 9;
+  const heroSize = shortName ? 'hero' : 'title';
+  const bName = shortName ? <span className="whitespace-nowrap">{b}</span> : b;
 
   const reveal = () => {
     if (clips.original) original.play(clips.original, { id: 'original' });
@@ -64,7 +83,7 @@ export default function RevealScreen() {
   if (step === 1) {
     body = (
       <>
-        <BigTitle size="hero">Here’s {b} flipped back…</BigTitle>
+        <BigTitle size={heroSize}>Here’s {bName} flipped back…</BigTitle>
         <p className="text-lead text-muted">Everyone listen closely 👂</p>
         <PlayButton
           buffer={clips.imitationReversed}
@@ -91,7 +110,7 @@ export default function RevealScreen() {
         <p aria-hidden="true" className="text-mega leading-none motion-safe:animate-pop-in">
           🤔
         </p>
-        <BigTitle size="hero">{b}, what’s the phrase?</BigTitle>
+        <BigTitle size={heroSize}>{bName}, what’s the phrase?</BigTitle>
         <p className="font-display text-title font-bold text-accent">Say it out loud!</p>
         <PlayButton
           buffer={clips.imitationReversed}
@@ -102,7 +121,7 @@ export default function RevealScreen() {
       </>
     );
     actions = (
-      <Button size="xl" block onClick={reveal} icon={<span>🔊</span>}>
+      <Button size="xl" block onClick={reveal} icon={<PlayIcon className="size-7" />}>
         Reveal the original
       </Button>
     );
@@ -136,7 +155,7 @@ export default function RevealScreen() {
     );
     actions = (
       <div className="grid grid-cols-3 gap-3">
-        {VERDICTS.map(({ verdict, emoji, label, className }) => (
+        {VERDICTS.map(({ verdict, label, className }) => (
           <button
             key={verdict}
             type="button"
@@ -147,9 +166,7 @@ export default function RevealScreen() {
               className,
             )}
           >
-            <span aria-hidden="true" className="text-title leading-none">
-              {emoji}
-            </span>
+            <VerdictGlyph verdict={verdict} />
             <span className="text-lead leading-tight">{label}</span>
           </button>
         ))}

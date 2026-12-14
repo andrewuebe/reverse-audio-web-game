@@ -42,7 +42,7 @@ export function Scoreboard({ scores, topPoints, className }: ScoreboardProps) {
             {winner && <CrownIcon className="size-6 shrink-0 text-accent" />}
             <span className="shrink-0 font-display text-title font-bold tabular-nums">
               {row.points}
-              <span className="sr-only"> points</span>
+              <span className="sr-only"> {row.points === 1 ? 'point' : 'points'}</span>
             </span>
           </li>
         );
