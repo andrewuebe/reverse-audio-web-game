@@ -19,9 +19,12 @@ export interface PlayButtonProps {
   onEnded?: (reason: PlaybackEndReason) => void;
   /** Play once on mount (e.g. reveal step). */
   autoPlay?: boolean;
-  /** Idle look (default `secondary`); playing always uses the `play` colour. */
+  /** Idle look (default `secondary`); playing always uses the `play` (lilac) colour, never the accent. */
   variant?: 'primary' | 'secondary';
-  size?: 'lg' | 'xl';
+  /** md = 48px (in-card / compact grids), lg = 56px, xl = 72px (64px on short viewports). */
+  size?: 'md' | 'lg' | 'xl';
+  /** Fuller accessible name when the visible label is abbreviated (e.g. "Copy" → "Sam’s copy"). */
+  srLabel?: string;
   block?: boolean;
   className?: string;
 }
@@ -37,6 +40,7 @@ export function PlayButton({
   autoPlay,
   variant = 'secondary',
   size = 'lg',
+  srLabel,
   block,
   className,
 }: PlayButtonProps) {
@@ -80,18 +84,26 @@ export function PlayButton({
     if (buffer) start(buffer);
   };
 
+  const name = srLabel ?? label;
+  const iconClass = size === 'md' ? 'size-5' : 'size-6';
+
   return (
     <Button
-      variant={isPlaying ? 'primary' : variant}
+      // Playing never borrows the primary look: lilac fill + stop icon + label + progress bar.
+      variant={isPlaying ? 'secondary' : variant}
       size={size}
       block={block}
       disabled={disabled || !buffer}
       onClick={onClick}
-      aria-label={isPlaying ? `Stop: ${label}` : label}
-      icon={isPlaying ? <StopIcon className="size-6" /> : <PlayIcon className="size-6" />}
-      className={cx('relative overflow-hidden', isPlaying && 'bg-play text-play-ink', className)}
+      aria-label={isPlaying ? `Stop: ${name}` : name}
+      icon={isPlaying ? <StopIcon className={iconClass} /> : <PlayIcon className={iconClass} />}
+      className={cx(
+        'relative overflow-hidden whitespace-nowrap',
+        isPlaying && 'border-play! bg-play! text-play-ink!',
+        className,
+      )}
     >
-      <span className="relative">{isPlaying ? playingLabel : label}</span>
+      <span className="relative min-w-0 truncate">{isPlaying ? playingLabel : label}</span>
       {isPlaying && (
         <span
           aria-hidden="true"

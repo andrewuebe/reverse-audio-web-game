@@ -189,9 +189,9 @@ export function HoldToRecordButton({
         ) : (
           <>
             {busy || status === 'preparing' ? (
-              <SpinnerIcon className="size-12 motion-safe:animate-spin" />
+              <SpinnerIcon className="size-12 short:size-10 motion-safe:animate-spin" />
             ) : (
-              <MicIcon className={cx('size-14', status === 'error' ? 'text-muted' : 'text-rec')} />
+              <MicIcon className={cx('size-14 short:size-11', status === 'error' ? 'text-muted' : 'text-rec')} />
             )}
             <span className="max-w-[80%] text-center text-lead">{label}</span>
           </>

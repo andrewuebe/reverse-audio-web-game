@@ -19,7 +19,7 @@ export function LevelMeter({ level, tone = 'rec', bars = 15, className }: LevelM
   const v = Math.max(0, Math.min(1, level || 0));
   const mid = (bars - 1) / 2;
   return (
-    <div aria-hidden="true" className={cx('flex h-16 items-center justify-center gap-1.5', className)}>
+    <div aria-hidden="true" className={cx('flex h-12 items-center justify-center gap-1.5 short:h-8', className)}>
       {Array.from({ length: bars }, (_, i) => {
         // Taller in the middle, with a little per-bar variation so it looks alive.
         const shape = 1 - (Math.abs(i - mid) / (mid + 1)) * 0.65;

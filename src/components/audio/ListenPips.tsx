@@ -26,7 +26,7 @@ export function ListenPips({ remaining, total = 3, showLabel = true, className }
           key={i}
           className={cx(
             'size-4 rounded-full border-2 transition-colors duration-200',
-            i < left ? 'border-play bg-play' : 'border-line bg-transparent',
+            i < left ? 'border-secondary bg-secondary' : 'border-line bg-transparent',
           )}
         />
       ))}

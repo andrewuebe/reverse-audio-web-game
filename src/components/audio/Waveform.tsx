@@ -10,12 +10,12 @@ export interface WaveformProps {
   bars?: number;
   /** 0–1: bars before this point are highlighted (playback progress). */
   progress?: number;
-  /** Highlight colour for played bars (default `play`). */
-  tone?: 'play' | 'rec' | 'accent';
+  /** Highlight colour for played bars (default `play` = lilac). Accent is reserved for the primary button. */
+  tone?: 'play' | 'rec';
   className?: string;
 }
 
-const toneClass = { play: 'bg-play', rec: 'bg-rec', accent: 'bg-accent' } as const;
+const toneClass = { play: 'bg-play', rec: 'bg-rec' } as const;
 
 /** Static bars from a buffer (cheap, memoised). Decorative. */
 export function Waveform({ buffer, bars = 40, progress = 0, tone = 'play', className }: WaveformProps) {
@@ -29,7 +29,7 @@ export function Waveform({ buffer, bars = 40, progress = 0, tone = 'play', class
   }, [buffer, bars]);
 
   return (
-    <div aria-hidden="true" className={cx('flex h-12 items-center gap-[2px]', className)}>
+    <div aria-hidden="true" className={cx('flex h-12 items-center gap-[2px] short:h-10', className)}>
       {Array.from(peaks, (v, i) => (
         <span
           key={i}
