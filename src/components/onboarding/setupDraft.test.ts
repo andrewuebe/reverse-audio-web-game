@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_PLAYERS, validateSettings, type GameSettings } from '@/game';
 import {
+  CHAIN_ROUNDS,
+  CHAIN_TOO_FEW_MESSAGE,
+  DEFAULT_CHAIN_PLAYERS,
+  MAX_PLAYERS,
+  validateSettings,
+  type GameSettings,
+} from '@/game';
+import {
+  CHAIN_TOO_FEW_NOTE,
   addPlayer,
+  chainMinutes,
+  chainOrder,
+  initialChainDraft,
   initialDraft,
   nextDefaultName,
   removePlayer,
@@ -10,6 +21,7 @@ import {
   setMode,
   shuffleTeams,
   summarize,
+  summarizeChain,
   togglePlayerTeam,
 } from './setupDraft';
 
@@ -85,5 +97,97 @@ describe('setupDraft', () => {
     expect(plain(summarize(d))).toBe('6 turns · about 6 min');
     d = setMode({ ...d, rounds: 1 }, 'teams');
     expect(plain(summarize(d))).toBe('2 turns · about 2 min');
+  });
+});
+
+describe('setupDraft: chain', () => {
+  const plain = (s: string) => s.replace(/ /g, ' ');
+  const classicTeams: GameSettings = {
+    mode: 'teams',
+    players: [
+      { id: 'a', name: 'Ann', teamId: 'A' },
+      { id: 'b', name: 'Bob', teamId: 'B' },
+      { id: 'c', name: 'Cy', teamId: 'A' },
+      { id: 'd', name: 'Di', teamId: 'B' },
+      { id: 'e', name: 'Ed', teamId: 'A' },
+    ],
+    teams: [
+      { id: 'A', name: 'Owls' },
+      { id: 'B', name: 'Cats' },
+    ],
+    rounds: 3,
+  };
+
+  it('defaults to a valid chain of Player 1..4', () => {
+    const d = initialChainDraft(null, null);
+    expect(d.format).toBe('chain');
+    expect(d.mode).toBe('solo');
+    expect(d.teams).toEqual([]);
+    expect(d.rounds).toBe(CHAIN_ROUNDS);
+    expect(d.players.map((p) => p.name)).toEqual(['Player 1', 'Player 2', 'Player 3', 'Player 4']);
+    expect(d.players).toHaveLength(DEFAULT_CHAIN_PLAYERS);
+    expect(validateSettings(d)).toEqual([]);
+  });
+
+  it('prefers the last chain names, in order, without sharing references', () => {
+    const lastChain: GameSettings = {
+      format: 'chain',
+      mode: 'solo',
+      players: [
+        { id: 'x', name: 'Xi' },
+        { id: 'y', name: 'Yo' },
+        { id: 'z', name: 'Zed' },
+      ],
+      teams: [],
+      rounds: 1,
+    };
+    const d = initialChainDraft(lastChain, classicTeams);
+    expect(d.players).toEqual(lastChain.players);
+    expect(d.players[0]).not.toBe(lastChain.players[0]);
+    expect(validateSettings(d)).toEqual([]);
+  });
+
+  it('falls back to Classic names, drops teams and leaves the Classic settings untouched', () => {
+    const before = structuredClone(classicTeams);
+    const d = initialChainDraft(null, classicTeams);
+    expect(d.players.map((p) => p.name)).toEqual(['Ann', 'Bob', 'Cy', 'Di', 'Ed']);
+    expect(d.players.every((p) => p.teamId === undefined)).toBe(true);
+    expect(d.teams).toEqual([]);
+    expect(d.rounds).toBe(CHAIN_ROUNDS);
+    expect(validateSettings(d)).toEqual([]);
+    expect(classicTeams).toEqual(before);
+  });
+
+  it('tops two Classic names up to the default chain length', () => {
+    const d = initialChainDraft(null, initialDraft(null));
+    expect(d.players.map((p) => p.name)).toEqual(['Player 1', 'Player 2', 'Player 3', 'Player 4']);
+    expect(new Set(d.players.map((p) => p.id)).size).toBe(4);
+    expect(validateSettings(d)).toEqual([]);
+  });
+
+  it('is invalid under 3 players and valid again at 3', () => {
+    let d = initialChainDraft(null, null);
+    d = removePlayer(removePlayer(d, d.players[0].id), d.players[1].id);
+    expect(d.players).toHaveLength(2);
+    expect(validateSettings(d)).toContain(CHAIN_TOO_FEW_MESSAGE);
+    d = addPlayer(d);
+    expect(d.players.at(-1)?.teamId).toBeUndefined();
+    expect(validateSettings(d)).toEqual([]);
+    expect(CHAIN_TOO_FEW_NOTE).toBe('Chains need 3+. Two of you? Try Classic.');
+  });
+
+  it('summarises order and length', () => {
+    const d = {
+      players: [
+        { id: 'a', name: 'Ana' },
+        { id: 'b', name: 'Ben' },
+        { id: 'c', name: 'Cleo' },
+        { id: 'd', name: ' Dev ' },
+      ],
+    };
+    expect(plain(summarizeChain(d))).toBe('Ana → Ben → Cleo → Dev · about 3 min');
+    expect(chainOrder({ players: [{ id: 'a', name: '' }, { id: 'b', name: 'Bo' }] })).toBe('Player 1 → Bo');
+    expect(chainMinutes(8)).toBe(7);
+    expect(chainMinutes(1)).toBe(1);
   });
 });

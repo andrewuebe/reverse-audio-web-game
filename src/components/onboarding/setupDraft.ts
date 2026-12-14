@@ -1,13 +1,17 @@
 import {
+  CHAIN_ROUNDS,
+  DEFAULT_CHAIN_PLAYERS,
   DEFAULT_ROUNDS,
   MAX_PLAYERS,
   MIN_TEAM_PLAYERS,
+  defaultChainSettings,
   defaultTeams,
   makePlayer,
   totalTurns,
   withMode,
   type GameSettings,
   type Mode,
+  type Player,
   type TeamId,
 } from '@/game';
 
@@ -117,4 +121,52 @@ export function setRounds(draft: GameSettings, rounds: number): GameSettings {
 export function summarize(draft: GameSettings): string {
   const turns = totalTurns(draft);
   return `${turns} ${turns === 1 ? 'turn' : 'turns'} · about ${Math.max(1, turns)} min`;
+}
+
+// ---------------------------------------------------------------------------
+// Chain (spec 12)
+// ---------------------------------------------------------------------------
+
+/** UI copy for a chain under MIN_CHAIN_PLAYERS (PRD S2; the engine's message is longer). */
+export const CHAIN_TOO_FEW_NOTE = 'Chains need 3+. Two of you? Try Classic.';
+
+/** Chain-shaped draft (format chain, solo, no teams, one round) for the given players. */
+function chainDraftFrom(players: Player[]): GameSettings {
+  return { format: 'chain', mode: 'solo', players, teams: [], rounds: CHAIN_ROUNDS };
+}
+
+/**
+ * Chain setup prefill (S1): the last chain's players; else the last Classic names (team
+ * assignments dropped, topped up to the default length); else Player 1..4. Never mutates
+ * or shares references with its inputs, so the Classic setup is left untouched.
+ */
+export function initialChainDraft(lastChain: GameSettings | null, lastClassic: GameSettings | null): GameSettings {
+  const copy = (players: Player[]) => players.slice(0, MAX_PLAYERS).map(({ id, name }) => ({ id, name }));
+  if (lastChain && lastChain.players.length > 0) return chainDraftFrom(copy(lastChain.players));
+  if (lastClassic && lastClassic.players.length > 0) {
+    let draft = chainDraftFrom(copy(lastClassic.players));
+    while (draft.players.length < DEFAULT_CHAIN_PLAYERS) draft = addPlayer(draft);
+    return draft;
+  }
+  return defaultChainSettings();
+}
+
+/** "Ana → Ben → Cleo → Dev" in chain order; a blank name reads as its default "Player N". */
+export function chainOrder(draft: Pick<GameSettings, 'players'>): string {
+  return draft.players.map((p, i) => p.name.trim() || `Player ${i + 1}`).join(' → ');
+}
+
+/** About one minute per hop (N players = N-1 hops), never under 1. */
+export function chainMinutes(playerCount: number): number {
+  return Math.max(1, playerCount - 1);
+}
+
+/** "about 3 min" with non-breaking spaces (same as `summarize`). */
+export function chainLength(playerCount: number): string {
+  return `about ${chainMinutes(playerCount)} min`;
+}
+
+/** "Ana → Ben → Cleo → Dev · about 3 min" (S3). The screen truncates the names, never the time. */
+export function summarizeChain(draft: Pick<GameSettings, 'players'>): string {
+  return `${chainOrder(draft)} · ${chainLength(draft.players.length)}`;
 }
