@@ -40,6 +40,9 @@ const CIRC = 2 * Math.PI * R;
 
 function vibrate(ms: number) {
   try {
+    // Chrome logs a console error when vibrate() runs without user activation (e.g. Space before any tap).
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (ua && !ua.hasBeenActive) return;
     navigator.vibrate?.(ms);
   } catch {
     // ignore
