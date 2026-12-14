@@ -45,13 +45,13 @@ export default function PassScreen() {
         tone="stage"
         className={cx(
           'flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-5 text-center short:gap-4 tiny:gap-3',
-          'motion-safe:animate-pop-in',
+          'motion-safe:animate-[pop-in_220ms_ease-out_both]',
         )}
       >
         <p className="rounded-full bg-bg/60 px-4 py-1.5 font-display text-body font-semibold leading-tight text-ink">
           {role}
         </p>
-        <Avatar name={target} size="lg" className="ring-4 ring-stage-line short:size-20 tiny:size-16" />
+        <Avatar name={target} size="lg" className="ring-4 ring-stage-line tiny:size-16" />
         <h1
           className={cx(
             'font-display font-bold tracking-tight text-balance [overflow-wrap:anywhere]',

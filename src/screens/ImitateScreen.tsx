@@ -73,7 +73,7 @@ export default function ImitateScreen() {
         className={cx(
           'flex shrink-0 flex-col items-center gap-3 short:gap-2 tiny:p-3',
           'transition-shadow duration-150',
-          playing && 'ring-4 ring-play',
+          playing && 'ring-4 ring-inset ring-play',
         )}
       >
         {reversed ? (

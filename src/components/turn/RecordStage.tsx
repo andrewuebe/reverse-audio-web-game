@@ -44,7 +44,7 @@ function statusLook(rec: UseRecorder, disabled: boolean | undefined): StatusLook
  * reads without sound), live level meter, the big hold-to-record button and a one-line hint.
  *
  * Lives in the screen body as the flexible centre (spec 09): give it `min-h-0 flex-1`
- * and it centres itself in whatever height is left. Sizes step down on short viewports:
+ * and it sits at the bottom of whatever height is left (thumb arc), status + meter attached. Sizes step down on short viewports:
  * button 192 → 160 (`short:`) → 144 (`tiny:`), meter 48 → 32.
  */
 export function RecordStage({ rec, problem, hint, disabled, lockedHint, className }: RecordStageProps) {
@@ -54,7 +54,7 @@ export function RecordStage({ rec, problem, hint, disabled, lockedHint, classNam
   const message = disabled ? lockedHint : problem ?? (recording ? 'Let go when you’re done' : hint);
 
   return (
-    <div className={cx('flex flex-col items-center justify-center-safe gap-4 short:gap-3 tiny:gap-2', className)}>
+    <div className={cx('flex flex-col items-center justify-end-safe gap-4 pb-2 short:gap-3 short:pb-1 tiny:gap-2', className)}>
       <Pill
         tone={look.tone}
         aria-live="polite"

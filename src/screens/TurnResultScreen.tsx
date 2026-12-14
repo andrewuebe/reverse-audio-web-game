@@ -70,7 +70,7 @@ export default function TurnResultScreen() {
       <section
         aria-live="polite"
         className={cx(
-          'flex shrink-0 flex-col gap-2 rounded-card border-2 px-4 py-4 short:py-3 motion-safe:animate-pop-in',
+          'flex shrink-0 flex-col gap-2 rounded-card border-2 px-4 py-4 short:py-3 motion-safe:animate-[pop-in_220ms_ease-out_both]',
           splash.card,
         )}
       >
@@ -140,7 +140,7 @@ function StandingRow({
       className={cx(
         'relative flex items-center rounded-button bg-surface',
         compact ? 'min-h-12 gap-1.5 px-2' : 'min-h-14 gap-3 px-4 short:min-h-12',
-        delta ? 'ring-2 ring-secondary' : undefined,
+        delta ? 'ring-2 ring-inset ring-secondary' : undefined,
       )}
     >
       <span

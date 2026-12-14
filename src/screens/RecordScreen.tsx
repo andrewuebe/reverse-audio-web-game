@@ -78,14 +78,14 @@ export default function RecordScreen() {
       </div>
 
       {prompt ? (
-        <Card tone="raised" className="flex shrink-0 flex-col gap-1 tiny:p-3 motion-safe:animate-pop-in">
+        <Card tone="raised" className="flex shrink-0 flex-col gap-1 tiny:p-3 motion-safe:animate-[pop-in_220ms_ease-out_both]">
           {take ? (
             <p className="font-display text-lead font-bold text-balance">
               <span className="sr-only">Say this: </span>“{prompt}”
             </p>
           ) : (
             <>
-              <div className="-my-1 flex items-center gap-1">
+              <div className="-my-2 -mr-1 flex items-center gap-1">
                 <p className="mr-auto font-display text-note font-semibold uppercase tracking-widest text-secondary">
                   Say this
                 </p>
@@ -137,7 +137,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface font-display text-lead text-ink transition-transform duration-100 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-40"
+      className="flex size-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full bg-surface font-display text-lead text-ink transition-transform duration-100 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-40"
     >
       <span aria-hidden="true">{children}</span>
     </button>

@@ -16,7 +16,7 @@ export function TakeCard({ buffer, durationSec, title, className }: TakeCardProp
   return (
     <Card
       tone="raised"
-      className={cx('flex flex-col items-center gap-3 short:gap-2 motion-safe:animate-pop-in', className)}
+      className={cx('flex flex-col items-center gap-3 short:gap-2 motion-safe:animate-[pop-in_220ms_ease-out_both]', className)}
     >
       <p className="font-display text-title font-bold">{title}</p>
       <Waveform buffer={buffer} tone="play" progress={1} className="w-full" />
