@@ -1,4 +1,4 @@
-import type { ClipKind } from './types';
+import type { ClipKind, ClipRef } from './types';
 
 /**
  * In-memory home for decoded recordings (T2, P12). Lives outside React so
@@ -16,6 +16,11 @@ export function setClip(gameId: string, turnIndex: number, kind: ClipKind, buffe
 
 export function getClip(gameId: string, turnIndex: number, kind: ClipKind): AudioBuffer | undefined {
   return clips.get(keyOf(gameId, turnIndex, kind));
+}
+
+/** `getClip` addressed by a selector's ClipRef (e.g. `getListenSource`, `getChainLinks`). */
+export function getClipByRef(gameId: string, ref: ClipRef | undefined): AudioBuffer | undefined {
+  return ref ? getClip(gameId, ref.turnIndex, ref.kind) : undefined;
 }
 
 /** All clips stored for one turn (missing kinds are absent). */

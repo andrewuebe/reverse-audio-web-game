@@ -1,14 +1,23 @@
 import { DEFAULT_ROUNDS, MAX_LISTENS } from './constants';
-import { defaultQuickPlaySettings, isValidSettings, normalizeSettings } from './settings';
+import { defaultQuickPlaySettings, formatOf, isValidSettings, normalizeSettings, rotateStarter } from './settings';
 import { buildTurns } from './turnPlan';
-import type { GameAction, GameSettings, GameState, Phase, Turn } from './types';
+import type { GameAction, GameFormat, GameSettings, GameState, Phase, Turn } from './types';
 
 /**
  * Engine-internal action (not part of the public GameAction contract): the provider
  * dispatches it once after mount with the value read from localStorage.
  */
 export type HydrateAction = { type: 'HYDRATE_LAST_SETTINGS'; settings: GameSettings | null };
-export type EngineAction = GameAction | HydrateAction;
+/**
+ * Engine-internal: Chain prefill and the remembered format, read from localStorage after
+ * mount. A value set before hydration wins, as with HYDRATE_LAST_SETTINGS.
+ */
+export type HydrateChainAction = {
+  type: 'HYDRATE_CHAIN';
+  settings: GameSettings | null;
+  format: GameFormat | null;
+};
+export type EngineAction = GameAction | HydrateAction | HydrateChainAction;
 
 export const initialState: GameState = {
   phase: 'home',
@@ -18,7 +27,11 @@ export const initialState: GameState = {
   currentTurn: 0,
   micReady: false,
   lastSettings: null,
+  lastChainSettings: null,
+  selectedFormat: null,
 };
+
+const isChainGame = (state: GameState) => state.settings !== null && formatOf(state.settings) === 'chain';
 
 /** Deterministic successor id ("game-0" → "game-1"), keeps the reducer pure. */
 export function nextGameId(prev: string): string {
@@ -27,6 +40,7 @@ export function nextGameId(prev: string): string {
 }
 
 function startGame(state: GameState, settings: GameSettings, firstPhase?: Phase): GameState {
+  const format = formatOf(settings);
   return {
     ...state,
     gameId: nextGameId(state.gameId),
@@ -34,7 +48,9 @@ function startGame(state: GameState, settings: GameSettings, firstPhase?: Phase)
     turns: buildTurns(settings),
     currentTurn: 0,
     phase: firstPhase ?? (state.micReady ? 'record' : 'micPrimer'),
-    lastSettings: settings,
+    // Per-format prefill (T12): a Classic game never touches the Chain value and vice versa.
+    ...(format === 'chain' ? { lastChainSettings: settings } : { lastSettings: settings }),
+    selectedFormat: format,
   };
 }
 
@@ -59,6 +75,8 @@ function updateTurn(state: GameState, patch: (turn: Turn) => Turn): GameState {
 
 /** Where to go once the mic is (again) available, for the current turn. */
 function resumePhase(state: GameState): Phase {
+  // Chain hops ≥ 1 have no original of their own: the copier always resumes on imitate.
+  if (isChainGame(state) && state.currentTurn > 0) return 'imitate';
   const turn = state.turns[state.currentTurn];
   return turn?.hasOriginal ? 'imitate' : 'record';
 }
@@ -75,6 +93,17 @@ export function gameReducer(state: GameState, action: EngineAction): GameState {
       // A game started before hydration already wrote fresher settings.
       if (state.lastSettings || !action.settings) return state;
       return { ...state, lastSettings: action.settings };
+
+    case 'HYDRATE_CHAIN': {
+      const settings = state.lastChainSettings ?? action.settings;
+      const selectedFormat = state.selectedFormat ?? action.format;
+      if (settings === state.lastChainSettings && selectedFormat === state.selectedFormat) return state;
+      return { ...state, lastChainSettings: settings, selectedFormat };
+    }
+
+    case 'SELECT_FORMAT':
+      if (phase !== 'home' || state.selectedFormat === action.format) return state;
+      return { ...state, selectedFormat: action.format };
 
     case 'OPEN_SETUP':
       return phase === 'home' ? { ...state, phase: 'setup' } : state;
@@ -122,9 +151,16 @@ export function gameReducer(state: GameState, action: EngineAction): GameState {
       return updateTurn(state, (t) => ({ ...t, listensUsed: t.listensUsed + 1 }));
     }
 
-    case 'IMITATION_RECORDED':
+    case 'IMITATION_RECORDED': {
       if (phase !== 'imitate') return state;
+      if (isChainGame(state)) {
+        const done = updateTurn(state, (t) => ({ ...t, hasImitation: true }));
+        return state.currentTurn >= state.turns.length - 1
+          ? { ...done, phase: 'chainReveal' }
+          : { ...done, currentTurn: state.currentTurn + 1, phase: 'passToImitator' };
+      }
       return { ...updateTurn(state, (t) => ({ ...t, hasImitation: true })), phase: 'reveal' };
+    }
 
     case 'JUDGE':
       if (phase !== 'reveal') return state;
@@ -136,12 +172,15 @@ export function gameReducer(state: GameState, action: EngineAction): GameState {
       return { ...state, currentTurn: state.currentTurn + 1, phase: 'passToRecorder' };
 
     case 'PLAY_AGAIN':
+      if (phase === 'chainReveal' && state.settings) {
+        return startGame(state, rotateStarter(state.settings), 'passToRecorder');
+      }
       return phase === 'recap' && state.settings
         ? startGame(state, state.settings, 'passToRecorder')
         : state;
 
     case 'NEW_GAME':
-      return phase === 'recap'
+      return phase === 'recap' || phase === 'chainReveal'
         ? { ...state, phase: 'setup', settings: null, turns: [], currentTurn: 0 }
         : state;
 

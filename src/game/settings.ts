@@ -1,16 +1,24 @@
 import {
+  CHAIN_ROUNDS,
+  DEFAULT_CHAIN_PLAYERS,
   DEFAULT_ROUNDS,
   MAX_NAME_LENGTH,
   MAX_PLAYERS,
   MAX_ROUNDS,
+  MIN_CHAIN_PLAYERS,
   MIN_PLAYERS_PER_TEAM,
   MIN_ROUNDS,
   MIN_SOLO_PLAYERS,
   MIN_TEAM_PLAYERS,
 } from './constants';
-import type { GameSettings, Mode, Player, Team, TeamId } from './types';
+import type { GameFormat, GameSettings, Mode, Player, Team, TeamId } from './types';
 
 const STORAGE_KEY = 'backtalk:lastSettings:v1';
+const CHAIN_STORAGE_KEY = 'backtalk:lastChainSettings:v1';
+const FORMAT_STORAGE_KEY = 'backtalk:lastFormat:v1';
+
+/** Format of a settings object (T10): absent = 'classic'. */
+export const formatOf = (s: Pick<GameSettings, 'format'>): GameFormat => s.format ?? 'classic';
 
 let playerSeq = 0;
 const SESSION = Math.random().toString(36).slice(2, 7);
@@ -41,6 +49,23 @@ export function defaultQuickPlaySettings(): GameSettings {
     teams: [],
     rounds: DEFAULT_ROUNDS,
   };
+}
+
+/** Chain defaults (P21): Player 1..4 in chain order, solo, one round, format 'chain'. */
+export function defaultChainSettings(): GameSettings {
+  return {
+    format: 'chain',
+    mode: 'solo',
+    players: Array.from({ length: DEFAULT_CHAIN_PLAYERS }, (_, i) => ({ id: `p${i + 1}`, name: `Player ${i + 1}` })),
+    teams: [],
+    rounds: CHAIN_ROUNDS,
+  };
+}
+
+/** Same players, next starter (P22): [a, b, c] → [b, c, a]. Returns a new settings object. */
+export function rotateStarter(settings: GameSettings): GameSettings {
+  const [first, ...rest] = settings.players;
+  return { ...settings, players: first ? [...rest, first] : [] };
 }
 
 /** Assign players alternately to A, B, A, B… (keeps order). Returns new player objects. */
@@ -86,6 +111,7 @@ export function normalizeSettings(settings: GameSettings): GameSettings {
 
 /** Human-readable problems; empty array = valid. */
 export function validateSettings(settings: GameSettings): string[] {
+  if (formatOf(settings) === 'chain') return validateChain(settings);
   const problems: string[] = [];
   const { players, mode, teams, rounds } = settings;
 
@@ -103,6 +129,32 @@ export function validateSettings(settings: GameSettings): string[] {
     problems.push(`${MAX_PLAYERS} players max.`);
   }
 
+  problems.push(...validatePlayerNames(players));
+
+  if (mode === 'teams') {
+    const ids = teams.map((t) => t.id).sort().join(',');
+    if (teams.length !== 2 || ids !== 'A,B') {
+      problems.push('Teams mode needs exactly two teams.');
+    } else {
+      if (teams.some((t) => !t.name.trim())) problems.push('Every team needs a name.');
+      if (players.some((p) => p.teamId !== 'A' && p.teamId !== 'B')) {
+        problems.push('Every player needs a team.');
+      }
+      for (const t of teams) {
+        const count = players.filter((p) => p.teamId === t.id).length;
+        if (count < MIN_PLAYERS_PER_TEAM) {
+          problems.push(`${t.name.trim() || `Team ${t.id}`} needs at least ${MIN_PLAYERS_PER_TEAM} players.`);
+        }
+      }
+    }
+  }
+
+  return problems;
+}
+
+/** Name and id rules shared by both formats (same messages as Classic always had). */
+function validatePlayerNames(players: Player[]): string[] {
+  const problems: string[] = [];
   const seen = new Set<string>();
   let reportedEmpty = false;
   let reportedLong = false;
@@ -127,25 +179,21 @@ export function validateSettings(settings: GameSettings): string[] {
   if (new Set(players.map((p) => p.id)).size !== players.length) {
     problems.push('Player ids must be unique.');
   }
+  return problems;
+}
 
-  if (mode === 'teams') {
-    const ids = teams.map((t) => t.id).sort().join(',');
-    if (teams.length !== 2 || ids !== 'A,B') {
-      problems.push('Teams mode needs exactly two teams.');
-    } else {
-      if (teams.some((t) => !t.name.trim())) problems.push('Every team needs a name.');
-      if (players.some((p) => p.teamId !== 'A' && p.teamId !== 'B')) {
-        problems.push('Every player needs a team.');
-      }
-      for (const t of teams) {
-        const count = players.filter((p) => p.teamId === t.id).length;
-        if (count < MIN_PLAYERS_PER_TEAM) {
-          problems.push(`${t.name.trim() || `Team ${t.id}`} needs at least ${MIN_PLAYERS_PER_TEAM} players.`);
-        }
-      }
-    }
-  }
+/** Message shown when a chain has fewer than MIN_CHAIN_PLAYERS (R9 / PRD S2). */
+export const CHAIN_TOO_FEW_MESSAGE = 'Chains need 3 or more players. Two of you? Try Classic.';
 
+/** Chain rules (P21): solo, no teams, one round, 3–8 players, Classic name rules. */
+export function validateChain(settings: GameSettings): string[] {
+  const problems: string[] = [];
+  const { players, mode, teams, rounds } = settings;
+  if (mode !== 'solo' || teams.length > 0) problems.push('Chains are played without teams.');
+  if (rounds !== CHAIN_ROUNDS) problems.push('A chain is one round.');
+  if (players.length < MIN_CHAIN_PLAYERS) problems.push(CHAIN_TOO_FEW_MESSAGE);
+  if (players.length > MAX_PLAYERS) problems.push(`${MAX_PLAYERS} players max.`);
+  problems.push(...validatePlayerNames(players));
   return problems;
 }
 
@@ -165,6 +213,7 @@ function looksLikeSettings(value: unknown): value is GameSettings {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
   return (
+    (v.format === undefined || v.format === 'classic' || v.format === 'chain') &&
     (v.mode === 'solo' || v.mode === 'teams') &&
     typeof v.rounds === 'number' &&
     Array.isArray(v.teams) &&
@@ -178,30 +227,71 @@ function looksLikeSettings(value: unknown): value is GameSettings {
   );
 }
 
-/** Last-used settings from localStorage (P12); null when absent, corrupt, invalid, or unavailable. */
-export function loadLastSettings(): GameSettings | null {
+function loadSettings(key: string, format: GameFormat): GameSettings | null {
   const storage = getStorage();
   if (!storage) return null;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(key);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return looksLikeSettings(parsed) && isValidSettings(parsed) ? parsed : null;
+    return looksLikeSettings(parsed) && formatOf(parsed) === format && isValidSettings(parsed) ? parsed : null;
   } catch {
     return null;
   }
 }
 
-/** Persist (or clear, with null) last-used settings. Silently no-ops when storage is unavailable. */
-export function saveLastSettings(settings: GameSettings | null): void {
+function saveValue(key: string, value: unknown): void {
   const storage = getStorage();
   if (!storage) return;
   try {
-    if (settings) storage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    else storage.removeItem(STORAGE_KEY);
+    if (value) storage.setItem(key, JSON.stringify(value));
+    else storage.removeItem(key);
   } catch {
     // quota / private mode: ignore
   }
 }
 
+/**
+ * Last-used Classic settings from localStorage (P12); null when absent, corrupt, invalid,
+ * unavailable, or Chain data (T12).
+ */
+export function loadLastSettings(): GameSettings | null {
+  return loadSettings(STORAGE_KEY, 'classic');
+}
+
+/** Persist (or clear, with null) last-used settings. Silently no-ops when storage is unavailable. */
+export function saveLastSettings(settings: GameSettings | null): void {
+  saveValue(STORAGE_KEY, settings);
+}
+
+/** Last-used Chain settings (T12); null unless a valid `format: 'chain'` value is stored. */
+export function loadLastChainSettings(): GameSettings | null {
+  return loadSettings(CHAIN_STORAGE_KEY, 'chain');
+}
+
+/** Persist (or clear, with null) last-used Chain settings. */
+export function saveLastChainSettings(settings: GameSettings | null): void {
+  saveValue(CHAIN_STORAGE_KEY, settings);
+}
+
+/** Format last selected on Home or last played (P14); null when absent or junk. */
+export function loadLastFormat(): GameFormat | null {
+  const storage = getStorage();
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(FORMAT_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    return parsed === 'classic' || parsed === 'chain' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Persist (or clear, with null) the selected format. */
+export function saveLastFormat(format: GameFormat | null): void {
+  saveValue(FORMAT_STORAGE_KEY, format);
+}
+
 export const LAST_SETTINGS_STORAGE_KEY = STORAGE_KEY;
+export const LAST_CHAIN_SETTINGS_STORAGE_KEY = CHAIN_STORAGE_KEY;
+export const LAST_FORMAT_STORAGE_KEY = FORMAT_STORAGE_KEY;

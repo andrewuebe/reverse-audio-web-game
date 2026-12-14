@@ -19,3 +19,9 @@ export const VERDICT_POINTS: Record<Verdict, number> = { correct: 2, close: 1, m
 
 /** Solo-mode recorder bonus when the verdict is `correct` (P3). */
 export const RECORDER_BONUS = 1;
+
+/** Chain format (P21): 3–8 players (MAX_PLAYERS); two is blocked with a pointer to Classic. */
+export const MIN_CHAIN_PLAYERS = 3;
+export const DEFAULT_CHAIN_PLAYERS = 4;
+/** One chain per game (P22). MAX_LISTENS applies per link unchanged. */
+export const CHAIN_ROUNDS = 1;

@@ -5,7 +5,14 @@
  * Screens are prop-less and read/dispatch through `useGame()` from '@/game'.
  */
 import { useState, type ComponentType } from 'react';
-import { GameProvider, defaultQuickPlaySettings, useGame, type GameAction, type Phase } from '@/game';
+import {
+  GameProvider,
+  defaultChainSettings,
+  defaultQuickPlaySettings,
+  useGame,
+  type GameAction,
+  type Phase,
+} from '@/game';
 import { cx } from '@/components/ui';
 import HomeScreen from '@/screens/HomeScreen';
 import SetupScreen from '@/screens/SetupScreen';
@@ -16,6 +23,7 @@ import ImitateScreen from '@/screens/ImitateScreen';
 import RevealScreen from '@/screens/RevealScreen';
 import TurnResultScreen from '@/screens/TurnResultScreen';
 import RecapScreen from '@/screens/RecapScreen';
+import ChainRevealScreen from '@/screens/ChainRevealScreen';
 
 const SCREENS: Record<Phase, ComponentType> = {
   home: HomeScreen,
@@ -28,6 +36,7 @@ const SCREENS: Record<Phase, ComponentType> = {
   reveal: RevealScreen,
   turnResult: TurnResultScreen,
   recap: RecapScreen,
+  chainReveal: ChainRevealScreen,
 };
 
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -44,6 +53,7 @@ const NEXT_ACTIONS: Record<Phase, Array<[string, () => GameAction]>> = {
   home: [
     ['Quick play', () => ({ type: 'QUICK_PLAY' })],
     ['Setup', () => ({ type: 'OPEN_SETUP' })],
+    ['Chain (defaults)', () => ({ type: 'START_GAME', settings: defaultChainSettings() })],
   ],
   setup: [['Start (defaults)', () => ({ type: 'START_GAME', settings: defaultQuickPlaySettings() })]],
   micPrimer: [['Mic ready', () => ({ type: 'MIC_READY' })]],
@@ -65,6 +75,10 @@ const NEXT_ACTIONS: Record<Phase, Array<[string, () => GameAction]>> = {
   ],
   turnResult: [['Next turn', () => ({ type: 'NEXT_TURN' })]],
   recap: [
+    ['Play again', () => ({ type: 'PLAY_AGAIN' })],
+    ['New game', () => ({ type: 'NEW_GAME' })],
+  ],
+  chainReveal: [
     ['Play again', () => ({ type: 'PLAY_AGAIN' })],
     ['New game', () => ({ type: 'NEW_GAME' })],
   ],

@@ -35,6 +35,7 @@ const ACCEPTED: Record<Phase, GameAction['type'][]> = {
   reveal: ['JUDGE', 'MIC_READY', 'QUIT'],
   turnResult: ['NEXT_TURN', 'MIC_READY', 'QUIT'],
   recap: ['PLAY_AGAIN', 'NEW_GAME', 'MIC_READY', 'QUIT'],
+  chainReveal: ['PLAY_AGAIN', 'NEW_GAME', 'MIC_READY', 'QUIT'],
 };
 
 const solo2: GameSettings = {
@@ -158,7 +159,19 @@ describe('gameReducer: guards', () => {
       { type: 'JUDGE', verdict: 'miss' },
     );
     const recap = run(lastResult, { type: 'NEXT_TURN' });
+    const classic = (() => {
     return { home, setup, micPrimer, record, passToImitator, imitate, reveal, turnResult, passToRecorder, recap };
+    })();
+    const chainReveal = run(
+      { ...home, micReady: true },
+      { type: 'START_GAME', settings: { format: 'chain', mode: 'solo', players: [{ id: 'x', name: 'X' }, { id: 'y', name: 'Y' }, { id: 'z', name: 'Z' }], teams: [], rounds: 1 } },
+      { type: 'ORIGINAL_RECORDED' },
+      { type: 'PASS_CONFIRMED' },
+      { type: 'IMITATION_RECORDED' },
+      { type: 'PASS_CONFIRMED' },
+      { type: 'IMITATION_RECORDED' },
+    );
+    return { ...classic, chainReveal };
   })();
 
   it('fixtures are in the expected phases', () => {

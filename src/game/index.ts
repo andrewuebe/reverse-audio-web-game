@@ -1,4 +1,4 @@
-// Public API of the game engine (spec 03). Screens import from '@/game' only.
+// Public API of the game engine (spec 03; Chain additions spec 10). Screens import from '@/game' only.
 export type * from './types';
 
 export {
@@ -13,6 +13,9 @@ export {
   MAX_NAME_LENGTH,
   VERDICT_POINTS,
   RECORDER_BONUS,
+  MIN_CHAIN_PLAYERS,
+  DEFAULT_CHAIN_PLAYERS,
+  CHAIN_ROUNDS,
 } from './constants';
 
 export { GameProvider, useGame, type GameContextValue, type GameProviderProps } from './GameProvider';
@@ -27,6 +30,16 @@ export {
   getTeam,
   getTurnPeople,
   getListensLeft,
+  // Chain
+  isChain,
+  getSelectedFormat,
+  getListenSource,
+  getChainLinks,
+  getChainHeadline,
+  getChainPlaylist,
+  getChainShareOrder,
+  getLinkPosition,
+  type ChainLink,
 } from './selectors';
 export { getTurnPoints, getScores, getWinners, type PointsAward } from './scoring';
 export { buildTurns, totalTurns } from './turnPlan';
@@ -42,5 +55,15 @@ export {
   isValidSettings,
   loadLastSettings,
   saveLastSettings,
+  // Chain
+  formatOf,
+  defaultChainSettings,
+  rotateStarter,
+  validateChain,
+  CHAIN_TOO_FEW_MESSAGE,
+  loadLastChainSettings,
+  saveLastChainSettings,
+  loadLastFormat,
+  saveLastFormat,
 } from './settings';
-export { setClip, getClip, getTurnClips, clearClips } from './clipStore';
+export { setClip, getClip, getClipByRef, getTurnClips, clearClips } from './clipStore';

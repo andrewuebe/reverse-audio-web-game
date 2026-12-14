@@ -1,4 +1,5 @@
 import { RECORDER_BONUS, VERDICT_POINTS } from './constants';
+import { formatOf } from './settings';
 import type { GameSettings, GameState, ScoreRow, TeamId, Turn } from './types';
 
 export interface PointsAward {
@@ -15,8 +16,10 @@ function teamOf(settings: GameSettings, playerId: string): TeamId | undefined {
  * Points earned in one turn. Empty until the turn has a verdict.
  * - Solo (P3): imitator gets 2/1/0 (always listed, even 0); recorder +1 on `correct`.
  * - Teams (P4): the recorder's team gets 2/1/0 (always listed).
+ * - Chain (P18): never any points.
  */
 export function getTurnPoints(turn: Turn, settings: GameSettings): PointsAward[] {
+  if (formatOf(settings) === 'chain') return [];
   if (!turn.verdict) return [];
   const points = VERDICT_POINTS[turn.verdict];
   if (settings.mode === 'teams') {

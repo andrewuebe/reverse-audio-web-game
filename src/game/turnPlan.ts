@@ -1,10 +1,11 @@
-import { teamMembers } from './settings';
+import { formatOf, teamMembers } from './settings';
 import type { GameSettings, TeamId, Turn } from './types';
 
 const TEAM_ORDER: TeamId[] = ['A', 'B'];
 
-/** P1: rounds × players (solo) or rounds × 2 (teams). */
+/** P1: rounds × players (solo) or rounds × 2 (teams). Chain (T11): players - 1 hops. */
 export function totalTurns(settings: GameSettings): number {
+  if (formatOf(settings) === 'chain') return Math.max(0, settings.players.length - 1);
   return settings.rounds * (settings.mode === 'teams' ? 2 : settings.players.length);
 }
 
@@ -17,8 +18,13 @@ function blankTurn(index: number, round: number, recorderId: string, imitatorId:
  * - Solo (P2): turn t → recorder players[t % n], imitator players[(t+1) % n].
  * - Teams (P4): turns alternate A, B. Each team's k-th turn → recorder members[k % m],
  *   imitator members[(k+1) % m] (the next teammate).
+ * - Chain (T11): hop k → recorder players[k], imitator players[k+1], round 0.
  */
 export function buildTurns(settings: GameSettings): Turn[] {
+  if (formatOf(settings) === 'chain') {
+    const { players } = settings;
+    return players.slice(0, -1).map((p, k) => blankTurn(k, 0, p.id, players[k + 1].id));
+  }
   const count = totalTurns(settings);
   const turns: Turn[] = [];
 
