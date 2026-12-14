@@ -1,23 +1,7 @@
-/** Decorative inline icons for the recap (currentColor, aria-hidden). */
+/** Decorative inline icons for the recap (currentColor, aria-hidden). Play/Stop live in @/components/audio. */
 
 interface IconProps {
   className?: string;
-}
-
-export function PlayIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
-      <path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8Z" />
-    </svg>
-  );
-}
-
-export function StopIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
-      <rect x="5.5" y="5.5" width="13" height="13" rx="2.5" />
-    </svg>
-  );
 }
 
 export function ShareIcon({ className }: IconProps) {

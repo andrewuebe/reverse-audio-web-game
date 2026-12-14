@@ -5,7 +5,8 @@ import { buildShareClip, shareClip, type ShareResult } from '@/audio';
 import type { ClipKind, Player, Team } from '@/game';
 import { Avatar, Button, Pill, cx } from '@/components/ui';
 import { track } from '@/lib/track';
-import { PlayIcon, ShareIcon, StarIcon, StopIcon } from './icons';
+import { PlayIcon, StopIcon } from '@/components/audio';
+import { ShareIcon, StarIcon } from './icons';
 import { CLIP_LABELS, shareFeedback, shareMetaFor, verdictBadge, type Highlight } from './recap';
 import type { Reel, ReelClip } from './useReel';
 
