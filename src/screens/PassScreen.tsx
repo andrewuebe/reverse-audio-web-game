@@ -1,7 +1,7 @@
 'use client';
 
 import { unlockAudio } from '@/audio';
-import { getTurnPeople, useGame } from '@/game';
+import { getLinkPosition, getTurnPeople, useGame } from '@/game';
 import { Avatar, Button, Card, Screen, cx } from '@/components/ui';
 import { TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
 
@@ -9,15 +9,33 @@ import { TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
  * "Don't peek" hand-off cover for both `passToRecorder` and `passToImitator`.
  * Shows nothing about the phrase and plays no audio. A stage card (no colour flood):
  * the avatar is the only place the player's colour appears; the button is the only accent.
+ *
+ * Chain (UX-SPEC "Pass"): the role chip becomes the text counter "Link k of N" (P25, so the
+ * header drops its own counter) and the room is told to cover their ears (P24). In Chain,
+ * `passToRecorder` only appears after Play again (the new starter, link 1).
  */
 export default function PassScreen() {
   const { state, dispatch } = useGame();
   const { recorder, imitator } = getTurnPeople(state);
+  const link = getLinkPosition(state); // Chain only
   useStopPlaybackOnUnmount();
 
   const toImitator = state.phase === 'passToImitator';
   const target = (toImitator ? imitator : recorder)?.name || (toImitator ? 'the copycat' : 'the recorder');
-  const role = toImitator ? '🦜 Copycat time' : '🤫 Secret recorder';
+  const role = link
+    ? `${toImitator ? '🦜' : '🤫'} Link ${link.position} of ${link.total}`
+    : toImitator
+      ? '🦜 Copycat time'
+      : '🤫 Secret recorder';
+  // Classic copy unchanged. Chain: whoever holds the phone (this hop's recorder, who just
+  // recorded) hands it over; there is no known holder before the starter after Play again.
+  const body = link
+    ? toImitator && recorder
+      ? `${recorder.name}, hand it over. Everyone else: cover your ears!`
+      : 'Everyone else: cover your ears!'
+    : toImitator && recorder
+      ? `${recorder.name}, hand it over and keep a straight face.`
+      : 'Everyone else: no peeking!';
   // Names up to 12 letters keep the full "let’s go" (fits the 288px label at 360px wide);
   // longer ones drop to "I’m Name →", and the name itself truncates as a last resort.
   const longName = target.length > 12;
@@ -30,7 +48,7 @@ export default function PassScreen() {
   return (
     <Screen
       fit
-      top={<TurnHeader />}
+      top={<TurnHeader showCounter={!link} />}
       actions={
         <Button size="xl" block onClick={onGo} className="px-4! max-[379px]:text-[1.375rem]!">
           <span className="flex min-w-0 items-center">
@@ -61,11 +79,7 @@ export default function PassScreen() {
           Pass the phone to{' '}
           <span className="underline decoration-secondary decoration-4 underline-offset-[0.12em]">{target}</span>
         </h1>
-        <p className="text-body font-semibold text-muted text-balance">
-          {toImitator && recorder
-            ? `${recorder.name}, hand it over and keep a straight face.`
-            : 'Everyone else: no peeking!'}
-        </p>
+        <p className="text-body font-semibold text-muted text-balance">{body}</p>
       </Card>
     </Screen>
   );

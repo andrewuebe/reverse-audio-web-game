@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { getRandomPhrase } from '@/content/phrases';
-import { getCurrentTurn, getTurnPeople, setClip, useGame } from '@/game';
+import { getCurrentTurn, getTurnPeople, isChain, setClip, useGame } from '@/game';
 import { BigTitle, Button, Card, Screen } from '@/components/ui';
 import {
   RecordStage,
@@ -33,6 +33,8 @@ export default function RecordScreen() {
   const b = imitator?.name || 'the copycat';
   const prompt = turn.promptText;
   const busy = rec.status === 'recording' || rec.status === 'processing';
+  // Chain link 1 (the starter): same screen, chain copy (UX-SPEC "Record (link 1)").
+  const chain = isChain(state);
 
   const newIdea = () => {
     const text = getRandomPhrase(seen.slice(-20));
@@ -67,12 +69,15 @@ export default function RecordScreen() {
     >
       <div className="flex shrink-0 flex-col gap-3 short:gap-2">
         {/* The header already names the recorder; the kicker is flavour and steps aside on tiny screens. */}
-        <BigTitle kicker={<span className="tiny:hidden">🤫 Secret recorder</span>} className="short:gap-1">
+        <BigTitle
+          kicker={<span className="tiny:hidden">{chain ? '🤫 Chain starter' : '🤫 Secret recorder'}</span>}
+          className="short:gap-1"
+        >
           Record a secret phrase
         </BigTitle>
         {!prompt && !take && (
           <p className="text-body text-muted text-balance">
-            Up to 5 seconds. Don’t let <strong className="text-ink">{b}</strong> hear!
+            Up to 5 seconds. Don’t let <strong className="text-ink">{chain ? 'anyone' : b}</strong> hear!
           </p>
         )}
       </div>

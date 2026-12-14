@@ -1,31 +1,43 @@
 'use client';
 
 import { useState } from 'react';
-import { getTurnPeople, useGame } from '@/game';
+import { getLinkPosition, getTurnPeople, useGame } from '@/game';
 import { Avatar, Button, Pill, Sheet, cx } from '@/components/ui';
 
 export interface TurnHeaderProps {
   /** Whose moment it is (shown with an avatar). Omit to show only the counter. */
   who?: string;
+  /** Show the turn / link counter pill (default true). Chain's pass cover carries its own counter. */
+  showCounter?: boolean;
   className?: string;
 }
 
 /**
- * Compact header for every turn screen: "Turn x of y", whose turn, and a quit
- * button that asks for confirmation before dropping the game.
+ * Compact header for every turn screen: "Turn x of y" (Chain: "Link x/N"), whose turn,
+ * and a quit button that asks for confirmation before dropping the game.
  */
-export function TurnHeader({ who, className }: TurnHeaderProps) {
+export function TurnHeader({ who, showCounter = true, className }: TurnHeaderProps) {
   const { state, dispatch } = useGame();
   const [confirmQuit, setConfirmQuit] = useState(false);
   const total = state.turns.length;
   const { team } = getTurnPeople(state);
+  const link = getLinkPosition(state); // Chain only; always undefined in Classic
 
   return (
     <div className={cx('flex w-full items-center gap-2', className)}>
-      {total > 0 && (
-        <Pill tone="neutral" className="shrink-0 tabular-nums">
-          Turn {state.currentTurn + 1}/{total}
-        </Pill>
+      {link ? (
+        showCounter && (
+          <Pill tone="neutral" className="shrink-0 tabular-nums">
+            Link {link.position}/{link.total}
+          </Pill>
+        )
+      ) : (
+        showCounter &&
+        total > 0 && (
+          <Pill tone="neutral" className="shrink-0 tabular-nums">
+            Turn {state.currentTurn + 1}/{total}
+          </Pill>
+        )
       )}
       {team && (
         <Pill tone={team.id === 'A' ? 'teamA' : 'teamB'} className="min-w-0 shrink truncate">
@@ -61,7 +73,9 @@ export function TurnHeader({ who, className }: TurnHeaderProps) {
           </>
         }
       >
-        <p className="text-muted">Scores and recordings from this game will be lost.</p>
+        <p className="text-muted">
+          {link ? 'Recordings from this chain will be lost.' : 'Scores and recordings from this game will be lost.'}
+        </p>
       </Sheet>
     </div>
   );

@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 import { ListenPips, PlayButton } from '@/components/audio';
-import { MAX_LISTENS, getClip, getCurrentTurn, getListensLeft, getTurnPeople, setClip, useGame } from '@/game';
+import {
+  MAX_LISTENS,
+  getClipByRef,
+  getCurrentTurn,
+  getLinkPosition,
+  getListenSource,
+  getListensLeft,
+  getTurnPeople,
+  setClip,
+  useGame,
+} from '@/game';
 import { BigTitle, Card, Screen, cx } from '@/components/ui';
 import {
   RecordStage,
@@ -20,23 +30,42 @@ import {
  * Layout (spec 09): compact title, listen card, record stage as the flexible centre.
  * Listen is the accent action while the mic is locked; once unlocked it drops to
  * secondary so the record button leads, and after a take the confirm is the only accent.
+ *
+ * Chain (UX-SPEC "Listen and copy"): the clip comes from `getListenSource` (link 2: the
+ * reversed original; links 3+: the previous link's raw take). Links 3+ never mention
+ * reversal. Play back is the take forwards; nothing here ever plays a reversed take of
+ * the player's own (`imitationReversed` is stored but unused in Chain v1).
  */
 export default function ImitateScreen() {
   const { state, dispatch } = useGame();
   const turn = getCurrentTurn(state);
-  const { imitator } = getTurnPeople(state);
+  const { recorder, imitator } = getTurnPeople(state);
   const { rec, take, problem } = useTurnRecorder();
   const [playing, setPlaying] = useState(false);
   useStopPlaybackOnUnmount();
 
   if (!turn) return null;
   const b = imitator?.name || 'Copycat';
-  const reversed = getClip(state.gameId, turn.index, 'reversed');
+  // Classic: always this turn's `reversed` (getListenSource), so behaviour is unchanged.
+  const clip = getClipByRef(state.gameId, getListenSource(state, turn));
+  const link = getLinkPosition(state); // Chain only
   const left = getListensLeft(turn);
   const busy = rec.status === 'recording' || rec.status === 'processing';
   // No clip (e.g. dev skip) → nothing to listen to, so don't lock the mic.
-  const unlocked = turn.listensUsed > 0 || !reversed;
+  const unlocked = turn.listensUsed > 0 || !clip;
   const outOfListens = left === 0 && !playing;
+
+  // Copy per format. In Chain, link 2 hears the reversed original; links 3+ hear the
+  // previous player (this hop's recorder) raw.
+  const firstCopier = !link || link.position === 2;
+  const kicker = link ? `🦜 Link ${link.position} of ${link.total}` : '🦜 Copycat';
+  const title = firstCopier
+    ? 'Copy this backwards sound'
+    : recorder
+      ? `Copy ${recorder.name}’s sound`
+      : 'Copy this sound';
+  const recordHint = firstCopier ? 'Copy every weird sound!' : 'Copy it exactly as you hear it.';
+  const confirmLabel = !link ? 'Flip it! 🔄' : link.position === link.total ? 'Finish the chain 🎉' : 'Pass it on →';
 
   const flip = () => {
     if (!take) return;
@@ -56,16 +85,21 @@ export default function ImitateScreen() {
           <TakeActions
             buffer={take.buffer}
             playLabel="Play back"
-            confirmLabel="Flip it! 🔄"
+            confirmLabel={confirmLabel}
             onRetake={rec.reset}
             onConfirm={flip}
           />
         ) : undefined
       }
     >
-      {/* The header already names the copycat; the kicker is flavour and steps aside on tiny screens. */}
-      <BigTitle kicker={<span className="tiny:hidden">🦜 Copycat</span>} className="shrink-0 short:gap-1">
-        Copy this backwards sound
+      {/* The header already names the copycat; the kicker is flavour and steps aside on tiny screens.
+          Chain: the header already shows "Link x/N", so the kicker also steps aside on short screens,
+          leaving room for a two-line "Copy {long name}’s sound". */}
+      <BigTitle
+        kicker={<span className={link ? 'short:hidden' : 'tiny:hidden'}>{kicker}</span>}
+        className={cx('shrink-0 short:gap-1', link && '[overflow-wrap:anywhere]')}
+      >
+        {title}
       </BigTitle>
 
       <Card
@@ -76,10 +110,10 @@ export default function ImitateScreen() {
           playing && 'ring-4 ring-inset ring-play',
         )}
       >
-        {reversed ? (
+        {clip ? (
           <>
             <PlayButton
-              buffer={reversed}
+              buffer={clip}
               label={left === MAX_LISTENS ? 'Listen' : 'Listen again'}
               playingLabel="Listening…"
               variant={unlocked ? 'secondary' : 'primary'}
@@ -96,6 +130,10 @@ export default function ImitateScreen() {
               <ListenPips remaining={left} total={MAX_LISTENS} showLabel={!outOfListens} />
               {outOfListens && <p className="text-body font-semibold text-muted">Go with your gut 💪</p>}
             </div>
+            {/* Chain secrecy is copy only (P24): shown while listens remain. */}
+            {link && !outOfListens && (
+              <p className="text-center text-body font-semibold text-muted">Hold the phone to your ear 👂</p>
+            )}
           </>
         ) : (
           <p className="text-center text-body text-muted">No sound to copy this time, just wing it!</p>
@@ -110,7 +148,7 @@ export default function ImitateScreen() {
         <RecordStage
           rec={rec}
           problem={problem}
-          hint="Copy every weird sound!"
+          hint={recordHint}
           disabled={!unlocked}
           lockedHint="Listen first, then copy it"
           className="min-h-0 flex-1"
