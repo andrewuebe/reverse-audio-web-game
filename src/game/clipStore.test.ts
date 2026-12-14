@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clearClips, getClip, getTurnClips, setClip } from './clipStore';
+import { getClipByRef } from './clipStore';
 
 const buf = (label: string) => ({ label }) as unknown as AudioBuffer;
 
@@ -34,5 +35,18 @@ describe('clipStore', () => {
     expect(getClip('game-2', 0, 'original')).toBeUndefined();
     clearClips();
     expect(getClip('game-1', 0, 'original')).toBeUndefined();
+  });
+});
+
+describe('clipStore: getClipByRef', () => {
+  beforeEach(() => clearClips());
+
+  it('reads the clip a ClipRef points at', () => {
+    const a = buf('imit');
+    setClip('game-3', 1, 'imitation', a);
+    expect(getClipByRef('game-3', { turnIndex: 1, kind: 'imitation' })).toBe(a);
+    expect(getClipByRef('game-3', { turnIndex: 1, kind: 'reversed' })).toBeUndefined();
+    expect(getClipByRef('game-4', { turnIndex: 1, kind: 'imitation' })).toBeUndefined();
+    expect(getClipByRef('game-3', undefined)).toBeUndefined();
   });
 });

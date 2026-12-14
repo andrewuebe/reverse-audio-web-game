@@ -10,6 +10,18 @@ import {
   isLastTurn,
 } from './selectors';
 import { buildTurns } from './turnPlan';
+import {
+  getChainHeadline,
+  getChainLinks,
+  getChainPlaylist,
+  getChainShareOrder,
+  getLinkPosition,
+  getListenSource,
+  getSelectedFormat,
+  isChain,
+} from './selectors';
+import { gameReducer } from './reducer';
+import type { EngineAction } from './reducer';
 import { initialState } from './reducer';
 import type { GameSettings, GameState } from './types';
 
@@ -72,5 +84,82 @@ describe('selectors', () => {
     expect(getListensLeft(t)).toBe(3);
     expect(getListensLeft({ ...t, listensUsed: 3 })).toBe(0);
     expect(getListensLeft(undefined)).toBe(0);
+  });
+});
+
+describe('selectors: Chain', () => {
+  const chain4: GameSettings = {
+    format: 'chain',
+    mode: 'solo',
+    players: ['a', 'b', 'c', 'd'].map((id) => ({ id, name: id.toUpperCase() })),
+    teams: [],
+    rounds: 1,
+  };
+  const play = (...actions: EngineAction[]) =>
+    actions.reduce(gameReducer, gameReducer({ ...initialState, micReady: true }, { type: 'START_GAME', settings: chain4 }));
+  const start = play();
+
+  it('isChain / getSelectedFormat', () => {
+    expect(isChain(initialState)).toBe(false);
+    expect(isChain(start)).toBe(true);
+    expect(isChain({ ...start, settings: { ...chain4, format: undefined } })).toBe(false);
+    expect(getSelectedFormat(initialState)).toBe('classic');
+    expect(getSelectedFormat(start)).toBe('chain');
+    expect(getSelectedFormat({ ...initialState, selectedFormat: 'chain' })).toBe('chain');
+  });
+
+  it('getListenSource: Classic always reversed; Chain hop 0 reversed, hop k = (k-1):imitation', () => {
+    const classic: GameState = { ...initialState, settings, turns: buildTurns(settings), currentTurn: 1 };
+    expect(getListenSource(classic)).toEqual({ turnIndex: 1, kind: 'reversed' });
+    expect(getListenSource(classic, classic.turns[0])).toEqual({ turnIndex: 0, kind: 'reversed' });
+    expect(getListenSource(initialState)).toBeUndefined();
+
+    expect(getListenSource(start)).toEqual({ turnIndex: 0, kind: 'reversed' });
+    expect(getListenSource({ ...start, currentTurn: 1 })).toEqual({ turnIndex: 0, kind: 'imitation' });
+    expect(getListenSource(start, start.turns[2])).toEqual({ turnIndex: 1, kind: 'imitation' });
+  });
+
+  it('getChainLinks: N links, link 1 = hop 0 reversed, link i = hop i-2 imitation', () => {
+    expect(getChainLinks(initialState)).toEqual([]);
+    expect(getChainLinks({ ...initialState, settings, turns: buildTurns(settings) })).toEqual([]);
+    expect(getChainLinks(start)).toEqual([
+      { position: 1, playerId: 'a', take: { turnIndex: 0, kind: 'reversed' } },
+      { position: 2, playerId: 'b', take: { turnIndex: 0, kind: 'imitation' } },
+      { position: 3, playerId: 'c', take: { turnIndex: 1, kind: 'imitation' } },
+      { position: 4, playerId: 'd', take: { turnIndex: 2, kind: 'imitation' } },
+    ]);
+  });
+
+  it('headline, playlist and share order', () => {
+    expect(getChainHeadline(initialState)).toBeUndefined();
+    expect(getChainHeadline(start)).toEqual([
+      { turnIndex: 0, kind: 'reversed' },
+      { turnIndex: 2, kind: 'imitation' },
+    ]);
+    const playlist = getChainPlaylist(start);
+    expect(playlist).toEqual(getChainLinks(start).map((l) => l.take));
+    expect(getChainShareOrder(start)).toEqual([{ turnIndex: 0, kind: 'original' }, ...playlist]);
+    expect(getChainPlaylist(initialState)).toEqual([]);
+    expect(getChainShareOrder(initialState)).toEqual([]);
+  });
+
+  it('getLinkPosition follows the walk', () => {
+    const total = 4;
+    expect(getLinkPosition(initialState)).toBeUndefined();
+    expect(getLinkPosition({ ...initialState, settings, turns: buildTurns(settings) })).toBeUndefined();
+    expect(getLinkPosition(start)).toEqual({ position: 1, total }); // record
+    let s = play({ type: 'ORIGINAL_RECORDED' });
+    expect(s.phase).toBe('passToImitator');
+    expect(getLinkPosition(s)).toEqual({ position: 2, total });
+    s = gameReducer(s, { type: 'PASS_CONFIRMED' });
+    expect(getLinkPosition(s)).toEqual({ position: 2, total }); // imitate hop 0
+    s = gameReducer(s, { type: 'IMITATION_RECORDED' });
+    expect(s).toMatchObject({ phase: 'passToImitator', currentTurn: 1 });
+    expect(getLinkPosition(s)).toEqual({ position: 3, total });
+    s = gameReducer(gameReducer(s, { type: 'PASS_CONFIRMED' }), { type: 'MIC_LOST' });
+    expect(getLinkPosition(s)).toEqual({ position: 3, total }); // micPrimer resumes hop 1
+    expect(getLinkPosition(play({ type: 'MIC_LOST' }))).toEqual({ position: 1, total }); // micPrimer before original
+    expect(getLinkPosition({ ...start, phase: 'passToRecorder' })).toEqual({ position: 1, total });
+    expect(getLinkPosition({ ...start, phase: 'chainReveal' })).toBeUndefined();
   });
 });

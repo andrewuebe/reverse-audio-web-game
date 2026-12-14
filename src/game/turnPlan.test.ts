@@ -69,3 +69,39 @@ describe('buildTurns (teams, P4)', () => {
     for (const t of buildTurns(s)) expect(team.get(t.recorderId)).toBe(team.get(t.imitatorId));
   });
 });
+
+describe('turnPlan: Chain', () => {
+  const chain = (n: number): GameSettings => ({
+    format: 'chain',
+    mode: 'solo',
+    players: Array.from({ length: n }, (_, i) => ({ id: `c${i}`, name: `C${i}` })),
+    teams: [],
+    rounds: 1,
+  });
+
+  it('builds N-1 hops pairing players[k] → players[k+1] in round 0', () => {
+    for (const n of [3, 5, 8]) {
+      const s = chain(n);
+      const turns = buildTurns(s);
+      expect(totalTurns(s)).toBe(n - 1);
+      expect(turns).toHaveLength(n - 1);
+      turns.forEach((t, k) => {
+        expect(t).toEqual({
+          index: k,
+          round: 0,
+          recorderId: `c${k}`,
+          imitatorId: `c${k + 1}`,
+          listensUsed: 0,
+          hasOriginal: false,
+          hasImitation: false,
+        });
+      });
+    }
+  });
+
+  it('format classic (explicit) keeps the Classic plan', () => {
+    const s: GameSettings = { ...chain(3), format: 'classic' };
+    expect(totalTurns(s)).toBe(3);
+    expect(buildTurns(s).at(-1)).toMatchObject({ recorderId: 'c2', imitatorId: 'c0' });
+  });
+});

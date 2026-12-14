@@ -290,3 +290,179 @@ describe('gameReducer: hydration', () => {
     expect(nextGameId('game-41')).toBe('game-42');
   });
 });
+
+describe('gameReducer: Chain', () => {
+  const chainOf = (n: number): GameSettings => ({
+    format: 'chain',
+    mode: 'solo',
+    players: Array.from({ length: n }, (_, i) => ({ id: `c${i}`, name: `C${i}` })),
+    teams: [],
+    rounds: 1,
+  });
+
+  /** Walks a whole chain from setup, recording each phase entered. */
+  const walk = (n: number) => {
+    let s = run(initialState, { type: 'OPEN_SETUP' }, { type: 'START_GAME', settings: chainOf(n) });
+    const seen: Array<[Phase, number]> = [[s.phase, s.currentTurn]];
+    const step = (a: EngineAction) => {
+      s = gameReducer(s, a);
+      seen.push([s.phase, s.currentTurn]);
+    };
+    step({ type: 'MIC_READY' });
+    step({ type: 'ORIGINAL_RECORDED' });
+    for (let k = 0; k < n - 1; k++) {
+      step({ type: 'PASS_CONFIRMED' });
+      step({ type: 'LISTEN_USED' });
+      step({ type: 'IMITATION_RECORDED' });
+    }
+    return { s, seen };
+  };
+
+  for (const n of [3, 8]) {
+    it(`full walk, N = ${n}: one hop per link, ends in chainReveal`, () => {
+      const { s, seen } = walk(n);
+      const expected: Array<[Phase, number]> = [['micPrimer', 0], ['record', 0], ['passToImitator', 0]];
+      for (let k = 0; k < n - 1; k++) {
+        expected.push(['imitate', k], ['imitate', k]);
+        expected.push(k < n - 2 ? ['passToImitator', k + 1] : ['chainReveal', k]);
+      }
+      expect(seen).toEqual(expected);
+      expect(s.turns).toHaveLength(n - 1);
+      expect(s.currentTurn).toBe(n - 2);
+      expect(s.turns.every((t) => t.hasImitation && t.listensUsed === 1 && !t.verdict)).toBe(true);
+      expect(s.turns[0].hasOriginal).toBe(true);
+      expect(s.turns.slice(1).every((t) => !t.hasOriginal)).toBe(true);
+      expect(s.selectedFormat).toBe('chain');
+      expect(s.lastChainSettings).toEqual(chainOf(n));
+      expect(s.lastSettings).toBeNull();
+      expect(getScores(s).every((r) => r.points === 0)).toBe(true);
+    });
+  }
+
+  it('ignores invalid Chain settings (2 players)', () => {
+    const setup = run(initialState, { type: 'OPEN_SETUP' });
+    expect(run(setup, { type: 'START_GAME', settings: chainOf(2) })).toBe(setup);
+  });
+
+  it('JUDGE and NEXT_TURN are never valid during a chain', () => {
+    const { s } = walk(3);
+    expect(gameReducer(s, { type: 'JUDGE', verdict: 'correct' })).toBe(s);
+    expect(gameReducer(s, { type: 'NEXT_TURN' })).toBe(s);
+  });
+
+  describe('MIC_LOST + MIC_READY', () => {
+    const record = run({ ...initialState, micReady: true }, { type: 'START_GAME', settings: chainOf(4) });
+
+    it('hop 0 before recording → record', () => {
+      const s = run(record, { type: 'MIC_LOST' }, { type: 'MIC_READY' });
+      expect(s).toMatchObject({ phase: 'record', currentTurn: 0, micReady: true });
+    });
+
+    it('hop 0 after recording → imitate, keeping listens', () => {
+      let s = run(record, { type: 'ORIGINAL_RECORDED' }, { type: 'PASS_CONFIRMED' }, { type: 'LISTEN_USED' });
+      s = run(s, { type: 'MIC_LOST' });
+      expect(s.phase).toBe('micPrimer');
+      s = run(s, { type: 'MIC_READY' });
+      expect(s).toMatchObject({ phase: 'imitate', currentTurn: 0 });
+      expect(s.turns[0].listensUsed).toBe(1);
+    });
+
+    it('hop ≥ 1 always resumes to imitate (no original of its own)', () => {
+      let s = run(record, { type: 'ORIGINAL_RECORDED' }, { type: 'PASS_CONFIRMED' }, { type: 'IMITATION_RECORDED' });
+      s = run(s, { type: 'PASS_CONFIRMED' }, { type: 'LISTEN_USED' }, { type: 'MIC_LOST' });
+      expect(s).toMatchObject({ phase: 'micPrimer', currentTurn: 1 });
+      s = run(s, { type: 'MIC_READY' });
+      expect(s).toMatchObject({ phase: 'imitate', currentTurn: 1 });
+      expect(s.turns[1].listensUsed).toBe(1);
+    });
+
+    it('pass screen with mic not ready routes through micPrimer to imitate on hop ≥ 1', () => {
+      const s = run(record, { type: 'ORIGINAL_RECORDED' }, { type: 'PASS_CONFIRMED' }, { type: 'IMITATION_RECORDED' });
+      const noMic = { ...s, micReady: false };
+      expect(run(noMic, { type: 'PASS_CONFIRMED' }, { type: 'MIC_READY' })).toMatchObject({
+        phase: 'imitate',
+        currentTurn: 1,
+      });
+    });
+  });
+
+  it('caps listens per hop; each hop starts at 0', () => {
+    let s = run(
+      { ...initialState, micReady: true },
+      { type: 'START_GAME', settings: chainOf(3) },
+      { type: 'ORIGINAL_RECORDED' },
+      { type: 'PASS_CONFIRMED' },
+    );
+    s = run(s, { type: 'LISTEN_USED' }, { type: 'LISTEN_USED' }, { type: 'LISTEN_USED' });
+    expect(gameReducer(s, { type: 'LISTEN_USED' })).toBe(s);
+    s = run(s, { type: 'IMITATION_RECORDED' }, { type: 'PASS_CONFIRMED' });
+    expect(s.turns[1].listensUsed).toBe(0);
+    s = run(s, { type: 'LISTEN_USED' }, { type: 'LISTEN_USED' }, { type: 'LISTEN_USED' }, { type: 'LISTEN_USED' });
+    expect(s.turns.map((t) => t.listensUsed)).toEqual([3, 3]);
+  });
+
+  it('PLAY_AGAIN rotates the starter, starts at passToRecorder, writes lastChainSettings', () => {
+    const { s: reveal } = walk(3);
+    const s = run(reveal, { type: 'PLAY_AGAIN' });
+    expect(s.phase).toBe('passToRecorder');
+    expect(s.gameId).toBe(nextGameId(reveal.gameId));
+    expect(s.currentTurn).toBe(0);
+    expect(s.settings?.players.map((p) => p.id)).toEqual(['c1', 'c2', 'c0']);
+    expect(s.lastChainSettings).toBe(s.settings);
+    expect(s.turns.map((t) => [t.recorderId, t.imitatorId])).toEqual([
+      ['c1', 'c2'],
+      ['c2', 'c0'],
+    ]);
+    expect(s.turns.every((t) => !t.hasOriginal && !t.hasImitation && t.listensUsed === 0)).toBe(true);
+    expect(run(s, { type: 'PASS_CONFIRMED' }).phase).toBe('record');
+  });
+
+  it('NEW_GAME → setup with Chain still selected; QUIT keeps the format', () => {
+    const { s: reveal } = walk(3);
+    expect(run(reveal, { type: 'NEW_GAME' })).toMatchObject({
+      phase: 'setup',
+      settings: null,
+      turns: [],
+      selectedFormat: 'chain',
+    });
+    expect(run(reveal, { type: 'QUIT' })).toMatchObject({ phase: 'home', settings: null, selectedFormat: 'chain' });
+  });
+
+  it('SELECT_FORMAT works on home only and is a no-op when unchanged', () => {
+    const s = run(initialState, { type: 'SELECT_FORMAT', format: 'chain' });
+    expect(s).toMatchObject({ phase: 'home', selectedFormat: 'chain' });
+    expect(gameReducer(s, { type: 'SELECT_FORMAT', format: 'chain' })).toBe(s);
+    expect(run(s, { type: 'SELECT_FORMAT', format: 'classic' }).selectedFormat).toBe('classic');
+    for (const phase of Object.keys(ACCEPTED) as Phase[]) {
+      if (phase === 'home') continue;
+      const other = { ...initialState, phase };
+      expect(gameReducer(other, { type: 'SELECT_FORMAT', format: 'chain' }), phase).toBe(other);
+    }
+  });
+
+  it('HYDRATE_CHAIN fills empty values only', () => {
+    const stored = chainOf(5);
+    const s = gameReducer(initialState, { type: 'HYDRATE_CHAIN', settings: stored, format: 'chain' });
+    expect(s).toMatchObject({ lastChainSettings: stored, selectedFormat: 'chain' });
+    expect(gameReducer(initialState, { type: 'HYDRATE_CHAIN', settings: null, format: null })).toBe(initialState);
+
+    const picked = run(initialState, { type: 'SELECT_FORMAT', format: 'classic' });
+    const h = gameReducer(picked, { type: 'HYDRATE_CHAIN', settings: stored, format: 'chain' });
+    expect(h).toMatchObject({ selectedFormat: 'classic', lastChainSettings: stored });
+
+    const { s: fresher } = walk(3);
+    expect(gameReducer(fresher, { type: 'HYDRATE_CHAIN', settings: stored, format: 'classic' })).toBe(fresher);
+  });
+
+  it('Classic START_GAME leaves lastChainSettings alone and selects classic', () => {
+    const { s: chainDone } = walk(3);
+    const home = run(chainDone, { type: 'QUIT' });
+    const s = run(home, { type: 'QUICK_PLAY' });
+    expect(s.lastChainSettings).toBe(home.lastChainSettings);
+    expect(s.selectedFormat).toBe('classic');
+    expect(s.lastSettings?.format).toBeUndefined();
+    const t = run(home, { type: 'OPEN_SETUP' }, { type: 'START_GAME', settings: solo2 });
+    expect(t.lastChainSettings).toBe(home.lastChainSettings);
+    expect(t.lastSettings).toEqual(solo2);
+  });
+});

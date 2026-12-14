@@ -88,3 +88,22 @@ describe('getScores / getWinners', () => {
     expect(getWinners({ settings: null, turns: [] })).toEqual([]);
   });
 });
+
+describe('scoring: Chain', () => {
+  it('never awards points, even if a verdict were present', () => {
+    const chain: GameSettings = {
+      format: 'chain',
+      mode: 'solo',
+      players: [
+        { id: 'a', name: 'Ann' },
+        { id: 'b', name: 'Ben' },
+        { id: 'c', name: 'Cat' },
+      ],
+      teams: [],
+      rounds: 1,
+    };
+    const turns: Turn[] = buildTurns(chain).map((t) => ({ ...t, verdict: 'correct' }));
+    for (const t of turns) expect(getTurnPoints(t, chain)).toEqual([]);
+    expect(getScores({ settings: chain, turns }).every((r) => r.points === 0 && !r.isTeam)).toBe(true);
+  });
+});
