@@ -26,16 +26,16 @@ The status column is maintained by the orchestrator session. All packages were c
 
 ## Chain format work packages
 
-Planned on 2026-12-14; nothing is built yet. Requirements: [chain-mode/PRD.md](chain-mode/PRD.md). Copy and layout: [chain-mode/UX-SPEC.md](chain-mode/UX-SPEC.md). Engine contract: [ARCHITECTURE.md](ARCHITECTURE.md#chain-format). The spec files linked below are written when the build starts.
+Planned and built on 2026-12-14; integration and QA results in [QA-REPORT.md](QA-REPORT.md#chain-format-spec-15). Requirements: [chain-mode/PRD.md](chain-mode/PRD.md). Copy and layout: [chain-mode/UX-SPEC.md](chain-mode/UX-SPEC.md). Engine contract: [ARCHITECTURE.md](ARCHITECTURE.md#chain-format).
 
 | # | Spec | Phase | Depends on | Status |
 |---|---|---|---|---|
-| 10 | [Chain engine](specs/10-chain-engine.md) | 5 (parallel) | 03 | todo |
-| 11 | [Chain share clip](specs/11-chain-share.md) | 5 (parallel) | 02 | todo |
-| 12 | [Home + setup for formats](specs/12-chain-home-setup.md) | 6 (parallel) | 10 | todo |
-| 13 | [Chain turn screens](specs/13-chain-turn-screens.md) | 6 (parallel) | 10 | todo |
-| 14 | [Chain reveal](specs/14-chain-reveal.md) | 6 (parallel) | 10, 11 | todo |
-| 15 | [Chain integration + QA + docs](specs/15-chain-integration-qa.md) | 7 (alone) | all | todo |
+| 10 | [Chain engine](specs/10-chain-engine.md) | 5 (parallel) | 03 | done |
+| 11 | [Chain share clip](specs/11-chain-share.md) | 5 (parallel) | 02 | done |
+| 12 | [Home + setup for formats](specs/12-chain-home-setup.md) | 6 (parallel) | 10 | done |
+| 13 | [Chain turn screens](specs/13-chain-turn-screens.md) | 6 (parallel) | 10 | done |
+| 14 | [Chain reveal](specs/14-chain-reveal.md) | 6 (parallel) | 10, 11 | done |
+| 15 | [Chain integration + QA + docs](specs/15-chain-integration-qa.md) | 7 (alone) | all | done |
 
 **File ownership**
 

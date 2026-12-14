@@ -2,6 +2,11 @@
 
 A pass-the-phone party game: record a phrase, the next player hears it **backwards**, imitates the reversed sound, and the game plays their imitation backwards again. Funny garble ensues. Next.js PWA, no backend, everything stays on the phone.
 
+Two formats, picked on Home:
+
+- **Classic** (2–8 players or two teams): record → imitate the backwards clip → hear the copy flipped back → the recorder judges; scored over 1–5 rounds.
+- **Chain** (3–8 players): telephone, backwards. Player 1 records a phrase, player 2 hears it reversed and copies it, everyone after copies the previous player's raw take. One reveal at the end plays the target against where the chain ended up; no scoring. Spec: [docs/chain-mode/PRD.md](docs/chain-mode/PRD.md).
+
 ## Run it
 
 ```bash
@@ -45,8 +50,9 @@ src/
     onboarding/       Home/Setup/Mic primer pieces
     turn/             turn header, record stage, take review, confetti
     recap/            winner banner, scoreboard, highlight cards, reel controller
+    chain/            Chain reveal pieces (headline, phrase row, link rows, share, player hook)
     pwa/              service-worker registration, install hint
-  screens/            one file per phase (Home, Setup, MicPrimer, Pass, Record, Imitate, Reveal, TurnResult, Recap)
+  screens/            one file per phase (Home, Setup, MicPrimer, Pass, Record, Imitate, Reveal, TurnResult, Recap, ChainReveal)
   game/               types, reducer, turn plan, scoring, selectors, clip store
   audio/              Web Audio engine: context, mic, recorder, processing, player, share, hooks
   content/phrases.ts  "Give me an idea" prompts

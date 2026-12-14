@@ -102,3 +102,92 @@ Not changed: the two confetti components (full-screen burst vs. banner-contained
 - **Hold gesture**: real long-press on iOS/Android (callout/selection menu, haptics, pointer capture, scrolling while holding), and Space-key hold on desktop.
 - Real microphones in noisy rooms (silence threshold, too-short detection, level meter range).
 - iOS keyboard behaviour in Setup (field scroll-into-view), 360×640 and 430×932 layouts, install-to-home-screen flow.
+
+## Chain format (spec 15)
+
+Date: 2026-12-14 · Branch `feat/telephone-chain` · Next.js 16.5.1 production build (`next build` + `next start -p 3211`). Requirements: [chain-mode/PRD.md](chain-mode/PRD.md).
+
+### How this was tested
+
+- **Automated:** `npm run typecheck`, `npm run lint`, `npm test` (209 Vitest tests), `npm run build` green before and after the fixes; `/` still prerenders as static. **T13 gate:** `git diff main -- '*.test.ts'` removes no assertion lines; the only removed lines are two `import` lines that were widened to import the new names.
+- **Browser walkthrough:** the Claude desktop app's browser pane, viewport emulated at **390×660** and **360×600** (Android UA + touch), `/?fakemic=1`, same technique as spec 08: hold-to-record by dispatching `pointerdown` → wait → `pointerup` from page script, buttons clicked by anchored visible text (`element.click()`).
+- **Which clip each link hears** was checked by fingerprint, not by ear: a page-script hook on `AudioBufferSourceNode.buffer` logged length plus the samples at n/3 and n-1-n/3 of every buffer played. A reversed buffer shows the two samples swapped. Each link's Listen was compared against the previous player's "Play back".
+- **Fit:** per screen, a script listed every element whose content is taller than its box (scrolling or clipped), plus document scroll; screenshots for visual checks.
+- **Share:** this pane has no usable Web Share, so `navigator.share` was stubbed out to force the **download fallback**; the anchor click was intercepted (filename + feedback checked, no file written). WAV contents are covered by unit tests only.
+- The pane was hidden for most of the run, so its page ran as a background page: timings (smooth scroll in "Play the whole chain") are not representative.
+
+### Flows walked
+
+| Flow | Result |
+|---|---|
+| First visit: Classic preselected; Quick play is tap 1 → Record (mic primer skipped with fakemic) | ✅ |
+| Classic 2-player, 2-round Quick play to recap (all three verdicts, scores per P3) | ✅ unchanged |
+| Classic teams setup (renamed team + 4 players) → start → quit → Chain → Start a chain → Back → Classic → Set up game | ✅ teams, names and team name intact; Chain prefilled from Classic names (Ana, Ben, Cleo, Dev) |
+| Toggle Classic ↔ Chain, reload | ✅ `backtalk:lastFormat:v1` remembered; Chain stays selected after reload and after the reveal's Home |
+| How it works, both formats, 390×660 and 360×600 | ✅ after fix 3 (Chain sheet scrolled) |
+| Chain setup below 3: Start disabled, "Chains need 3+. Two of you? Try Classic." (text only); blank and duplicate names rejected with the Classic messages | ✅ |
+| Chain N=3 (Ana, Ben, Cleo, idea on link 1): link 1 kicker/hint, Pass "🦜 Link 2 of 3" + "Ana, hand it over. Everyone else: cover your ears!", link 2 "Copy this backwards sound" hears the **reversed original**, link 3 "Copy Ben's sound" hears **Ben's raw take** (his last retake), "Finish the chain 🎉" | ✅ fingerprints matched |
+| Listen pips 3 → 0, mic locked until first listen, "Hold the phone to your ear 👂" while listens remain, "Go with your gut 💪" at 0, Retake does not reset listens, Play back is the take forwards | ✅ |
+| Gather round → Play the reveal: target (reversed original) then ending (last raw take), ~0.6 s gap, once; tiles light in turn | ✅ |
+| Every row playable (row 1 = target, row k = player k raw); Play the whole chain highlights rows 1..N in order, label Stop, back to idle | ✅ |
+| Phrase row with an idea (quoted phrase) and without ("Ben, tell everyone what you said"); footer swaps to Play again / "Ben starts next"; a tap within 700 ms of the swap is ignored | ✅ |
+| Share → download fallback: `backtalk-chain-ana-cleo.wav`, "Saved to downloads" | ✅ |
+| Play again: "🤫 Link 1 of 3 / Pass the phone to Ben"; Ben records; link 2 hears **Ben's new** original reversed (previous game's clips gone) | ✅ |
+| Change players → Chain setup prefilled (in the rotated order of the last game); Home → Chain selected | ✅ |
+| Chain N=8 with 11–12 character names: setup footer truncates names and keeps "· about 7 min"; links 2–7 "Pass it on →", link 8 "Finish the chain 🎉"; every link heard the right clip; reveal list scrolls, headline/phrase row/footer stay | ✅ |
+| Overflow: Home, Setup (scrolls by design), Record (with/without idea, review), Pass, Imitate (locked, unlocked, review), Gather, Reveal at both sizes | ✅ after fixes 2 and 3; only Setup and the reveal list scroll |
+| Console | Only "An unknown error occurred when fetching the script": service-worker registration fails in this pane although `/sw.js` returns 200 `application/javascript`. No PWA/SW file differs from `main`, so this is the environment, not Chain. |
+
+### Fixed in this pass
+
+1. **Reveal footer read "Hear what Anasaid ▶"** (`ChainRevealScreen`): a leading plain space in a flex item collapses; now a non-breaking space. "Volume up 🔊" no longer orphans the emoji.
+2. **Chain Imitate review overflowed 4 px at 360×600** with a two-line "Copy Christopher's sound": the ear line uses tighter leading (note size on tiny screens).
+3. **How Chain works scrolled** (5 px at 390×660, 33 px at 360×600): Chain-only tighter gaps/leading on short and tiny screens; the Classic sheet's classes are unchanged.
+4. **Debug strip** shows `link x/N` (dev only).
+
+### Classic diff review
+
+Every changed line in the Classic screens (`HomeScreen`, `SetupScreen`, `PassScreen`, `RecordScreen`, `ImitateScreen`, `TurnHeader`) is an `isChain` / `getLinkPosition` / selected-format branch whose Classic arm keeps the original strings and classes; `ImitateScreen` reads its clip through `getListenSource`, which returns the same `turn:reversed` in Classic. Two visible Classic changes, both specified: Home gains the format toggle (UX spec), and its one-liner hides on short screens while the install banner shows; the How it works sheet title reads "How Classic works". Reducer, turn plan, scoring and share changes are early Chain branches; `buildShareClip` is byte-identical (unit test).
+
+### PRD audit (Chain)
+
+| Req | Status | Evidence / gap |
+|---|---|---|
+| H1 toggle, remembered, Classic first | Met | First visit Classic; reload keeps Chain |
+| H2 Classic Home unchanged | Met | Quick play / Set up game / How it works; Quick play tap 1 |
+| H3 "Start a chain" → Chain setup | Met | |
+| H4 per-format How it works | Met | Four Chain steps + note; Classic text verbatim (fits after fix 3) |
+| S1 named players, prefilled, order = chain | Met | Last chain → else last Classic names → else Player 1..4 |
+| S2 3–8, default 4, < 3 disabled + note | Met | Removing down to 2 allowed (accepted ruling) |
+| S3 no toggles/rounds, order + length footer | Met | "about N min" = 1 min per hop (accepted) |
+| T1 link 1 = Record, chain copy, no pass first | Met | |
+| T2 pass screen names next player, "Link k of N", cover ears; listen copy | Met | Header counter hidden on Chain pass (accepted) |
+| T3 link 2 reversed original, 3+ previous raw | Met | Fingerprint-verified at N=3 and N=8 |
+| T4 3 listens, mic lock, retakes, forwards playback, confirm labels, no Flip it | Met | No reversed own take reachable: only `TakeActions` plays `take.buffer` (forwards); `imitationReversed` is never read in Chain |
+| T5 Gather round cover, one tap starts reveal | Met | |
+| T6 mic lost resumes same link; quit as Classic | Partly verified | Resume covered by reducer/selector tests; could not force a mic loss in the browser (fakemic stream stays live). Quit walked in Classic only; Chain changes only its sheet copy |
+| RV1 headline auto-plays once, cards light | Met | Auto-play does not fire `chain_clip_played` (accepted) |
+| RV2 "What did Ana actually say?" → original forwards, phrase if idea | Met | |
+| RV3 one row per link, whole chain highlights rows, argue line only | Met | |
+| RV4 headline, phrase row, primary visible at 390×660 | Met | Also at 360×600; with 12-char names the phrase-row question truncates at 360 px (known issue) |
+| RV5 no verdicts/points | Met | `getTurnPoints` returns `[]` for Chain |
+| A1 Play again rotates starter | Met | 700 ms double-tap guard (accepted) |
+| A2 Change players prefilled; Home keeps Chain | Met | |
+| SH1 one WAV, Web Share / download, filename | Met (download only) | Web Share path and WAV playback outside the app not exercised |
+| SH2 privacy note, no per-link share | Met | |
+| Classic must not change | Met | See Classic diff review; T13 gate holds |
+| UX: Chain taps to first recording | Met | Chain remembered: Start a chain → Start the chain → hold (3), mic already granted |
+
+### Known issues
+
+- With a 12-character starter name at 360 px the phrase row clamps "What did Alexandrinaa actually say?" to "…actua…" (two-line clamp).
+- Setup and Change players prefill the rotated order after Play again (last game's order); consistent with "same players rotated", but a group that wants the original order must reorder by removing/adding.
+- "Play the whole chain" scroll-follow looked laggy for rows 5–8 at N=8, but the pane was a background page (throttled smooth scroll); recheck on a phone.
+- Install banner variants of Home (iOS only) were not shown in this environment.
+
+### Needs a real device
+
+- iOS audio across many handoffs (unlock on every pass tap), earpiece vs speaker for "hold the phone to your ear".
+- Web Share of the ~50 s whole-chain WAV (8 players) and its build time on a low-end phone.
+- Real mic loss mid-chain (e.g. revoking permission or a call interrupting) resuming on the same link.
+- Real long-press hold, reduced-motion behaviour, and sound leakage in a real room.
