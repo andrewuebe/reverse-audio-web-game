@@ -2,12 +2,13 @@
 
 import { unlockAudio } from '@/audio';
 import { getTurnPeople, useGame } from '@/game';
-import { Avatar, Button, Screen, avatarColor, cx } from '@/components/ui';
+import { Avatar, Button, Card, Screen, cx } from '@/components/ui';
 import { TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
 
 /**
  * "Don't peek" hand-off cover for both `passToRecorder` and `passToImitator`.
- * Shows nothing about the phrase and plays no audio.
+ * Shows nothing about the phrase and plays no audio. A stage card (no colour flood):
+ * the avatar is the only place the player's colour appears; the button is the only accent.
  */
 export default function PassScreen() {
   const { state, dispatch } = useGame();
@@ -17,6 +18,9 @@ export default function PassScreen() {
   const toImitator = state.phase === 'passToImitator';
   const target = (toImitator ? imitator : recorder)?.name || (toImitator ? 'the copycat' : 'the recorder');
   const role = toImitator ? '🦜 Copycat time' : '🤫 Secret recorder';
+  // Names up to 12 letters keep the full "let’s go" (fits the 288px label at 360px wide);
+  // longer ones drop to "I’m Name →", and the name itself truncates as a last resort.
+  const longName = target.length > 12;
 
   const onGo = () => {
     void unlockAudio(); // must run inside the tap (iOS)
@@ -25,37 +29,44 @@ export default function PassScreen() {
 
   return (
     <Screen
+      fit
       top={<TurnHeader />}
-      bodyClassName="justify-center"
       actions={
-        <Button size="xl" block onClick={onGo}>
-          I’m {target}, let’s go
+        <Button size="xl" block onClick={onGo} className="px-4! max-[379px]:text-[1.375rem]!">
+          <span className="flex min-w-0 items-center">
+            <span className="shrink-0">I’m&nbsp;</span>
+            <span className="min-w-0 truncate">{target}</span>
+            <span className="shrink-0">{longName ? ' →' : ', let’s go'}</span>
+          </span>
         </Button>
       }
     >
-      <div
+      <Card
+        tone="stage"
         className={cx(
-          'flex flex-1 flex-col items-center justify-center gap-5 rounded-card px-5 py-8 text-center text-on-color',
+          'flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-5 text-center short:gap-4 tiny:gap-3',
           'motion-safe:animate-pop-in',
-          avatarColor(target),
         )}
       >
-        <p className="rounded-full bg-on-color px-4 py-1.5 font-display text-lead font-semibold text-ink">{role}</p>
-        <Avatar name={target} size="lg" className="ring-8 ring-on-color" />
+        <p className="rounded-full bg-bg/60 px-4 py-1.5 font-display text-body font-semibold leading-tight text-ink">
+          {role}
+        </p>
+        <Avatar name={target} size="lg" className="ring-4 ring-stage-line short:size-20 tiny:size-16" />
         <h1
           className={cx(
             'font-display font-bold tracking-tight text-balance [overflow-wrap:anywhere]',
             target.length > 9 ? 'text-title' : 'text-hero',
           )}
         >
-          Pass the phone to <span className="underline decoration-8 underline-offset-8">{target}</span>
+          Pass the phone to{' '}
+          <span className="underline decoration-secondary decoration-4 underline-offset-[0.12em]">{target}</span>
         </h1>
-        <p className="text-lead font-semibold opacity-80">
+        <p className="text-body font-semibold text-muted text-balance">
           {toImitator && recorder
             ? `${recorder.name}, hand it over and keep a straight face.`
             : 'Everyone else: no peeking!'}
         </p>
-      </div>
+      </Card>
     </Screen>
   );
 }
