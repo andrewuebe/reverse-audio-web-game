@@ -7,12 +7,16 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'md' | 'lg' | 'xl';
 
 export interface ButtonProps extends ComponentProps<'button'> {
+  /** primary = the one accent action per screen (spec 09); everything else is secondary/ghost. */
   variant?: ButtonVariant;
   /** md = 48px (tertiary/in-card only), lg = 56px min height (default), xl = 72px hero action (64px on short viewports). */
   size?: ButtonSize;
   /** Stretch to full width. */
   block?: boolean;
-  /** Optional leading icon (decorative; give the button text or aria-label). */
+  /**
+   * Optional leading icon (decorative; give the button text or aria-label). Emoji/text icons
+   * are sized relative to the label (1.15em); SVG icons keep the size class you give them.
+   */
   icon?: ReactNode;
 }
 
@@ -43,7 +47,8 @@ export function Button({
     <button
       type={type}
       className={cx(
-        'inline-flex min-w-14 select-none items-center justify-center rounded-button font-display font-semibold leading-none',
+        // Labels never wrap (spec 09): shorten copy or pass a smaller text class instead.
+        'inline-flex min-w-14 select-none items-center justify-center whitespace-nowrap rounded-button font-display font-semibold leading-none',
         'transition-[transform,box-shadow,background-color] duration-100 active:translate-y-0.5',
         'disabled:pointer-events-none disabled:opacity-40',
         variants[variant],
@@ -54,7 +59,7 @@ export function Button({
       {...rest}
     >
       {icon != null && (
-        <span aria-hidden="true" className="inline-flex shrink-0">
+        <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center text-[1.15em] leading-none">
           {icon}
         </span>
       )}

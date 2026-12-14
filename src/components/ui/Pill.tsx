@@ -12,6 +12,7 @@ export interface PillProps extends ComponentProps<'span'> {
 const tones: Record<PillTone, string> = {
   neutral: 'bg-surface-2 text-muted',
   secondary: 'bg-secondary text-secondary-ink',
+  /** @deprecated spec 09: accent is reserved for the primary button; use 'secondary' for states. */
   accent: 'bg-accent text-accent-ink',
   rec: 'bg-rec text-rec-ink',
   play: 'bg-play text-play-ink',

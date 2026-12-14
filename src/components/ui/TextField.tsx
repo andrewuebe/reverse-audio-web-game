@@ -28,7 +28,7 @@ export function TextField({ label, hideLabel, hint, error, id, className, ...res
         aria-describedby={describedBy}
         className={cx(
           'min-h-14 w-full rounded-button border-2 bg-surface-2 px-4 text-lead text-ink placeholder:text-muted/70',
-          'outline-none focus:border-accent',
+          'outline-none focus:border-secondary',
           error ? 'border-danger' : 'border-line',
         )}
         {...rest}
