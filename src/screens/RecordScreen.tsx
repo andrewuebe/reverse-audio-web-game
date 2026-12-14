@@ -13,7 +13,13 @@ import {
   useTurnRecorder,
 } from '@/components/turn';
 
-/** Player A records the secret phrase (optionally from an idea), reviews it, locks it in (P9). */
+/**
+ * Player A records the secret phrase (optionally from an idea), reviews it, locks it in (P9).
+ *
+ * Layout (spec 09, fits 360x600 without scrolling): compact title block, context block
+ * (idea button or idea card), then the record stage as the flexible centre of the body.
+ * After a good take the stage gives way to the take card and the footer holds the buttons.
+ */
 export default function RecordScreen() {
   const { state, dispatch } = useGame();
   const turn = getCurrentTurn(state);
@@ -44,54 +50,96 @@ export default function RecordScreen() {
 
   return (
     <Screen
+      fit
       top={<TurnHeader who={a} />}
+      bodyClassName="gap-5 short:gap-3"
       actions={
         take ? (
           <TakeActions
             buffer={take.buffer}
-            playLabel="Play it back"
+            playLabel="Play back"
             confirmLabel="Lock it in 🔒"
             onRetake={rec.reset}
             onConfirm={lockIn}
           />
-        ) : (
-          <RecordStage rec={rec} problem={problem} hint="Hold, talk, let go" />
-        )
+        ) : undefined
       }
     >
-      <div className="flex flex-col gap-4">
-        <BigTitle kicker="🤫 Secret recorder">{a}, record a secret phrase</BigTitle>
-        <p className="text-lead text-muted">
-          Up to 5 seconds. Don’t let <strong className="text-ink">{b}</strong> hear!
-        </p>
-
-        {prompt ? (
-          <Card tone="accent" className="flex flex-col gap-3 motion-safe:animate-pop-in">
-            <p className="font-display text-body font-semibold uppercase tracking-widest opacity-70">Say this</p>
-            <p className="font-display text-title font-bold text-balance">“{prompt}”</p>
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="secondary" disabled={busy} onClick={newIdea}>
-                🎲 Another
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => dispatch({ type: 'SET_PROMPT' })}
-              >
-                ✕ Clear
-              </Button>
-            </div>
-          </Card>
-        ) : (
-          !take && (
-            <Button variant="secondary" block disabled={busy} onClick={newIdea}>
-              💡 Give me an idea
-            </Button>
-          )
+      <div className="flex shrink-0 flex-col gap-3 short:gap-2">
+        {/* The header already names the recorder; the kicker is flavour and steps aside on tiny screens. */}
+        <BigTitle kicker={<span className="tiny:hidden">🤫 Secret recorder</span>} className="short:gap-1">
+          Record a secret phrase
+        </BigTitle>
+        {!prompt && !take && (
+          <p className="text-body text-muted text-balance">
+            Up to 5 seconds. Don’t let <strong className="text-ink">{b}</strong> hear!
+          </p>
         )}
-
-        {take && <TakeCard buffer={take.buffer} durationSec={take.durationSec} title="Got it! 🎉" />}
       </div>
+
+      {prompt ? (
+        <Card tone="raised" className="flex shrink-0 flex-col gap-1 tiny:p-3 motion-safe:animate-pop-in">
+          {take ? (
+            <p className="font-display text-lead font-bold text-balance">
+              <span className="sr-only">Say this: </span>“{prompt}”
+            </p>
+          ) : (
+            <>
+              <div className="-my-1 flex items-center gap-1">
+                <p className="mr-auto font-display text-note font-semibold uppercase tracking-widest text-secondary">
+                  Say this
+                </p>
+                <IconButton label="Another idea" disabled={busy} onClick={newIdea}>
+                  🎲
+                </IconButton>
+                <IconButton label="Clear idea" disabled={busy} onClick={() => dispatch({ type: 'SET_PROMPT' })}>
+                  ✕
+                </IconButton>
+              </div>
+              <p className="line-clamp-3 font-display text-lead font-bold text-balance">“{prompt}”</p>
+            </>
+          )}
+        </Card>
+      ) : (
+        !take && (
+          <Button variant="secondary" block disabled={busy} onClick={newIdea} className="shrink-0">
+            💡 Give me an idea
+          </Button>
+        )
+      )}
+
+      {take ? (
+        <div className="flex min-h-0 flex-1 flex-col justify-center-safe">
+          <TakeCard buffer={take.buffer} durationSec={take.durationSec} title="Got it! 🎉" className="tiny:p-3" />
+        </div>
+      ) : (
+        <RecordStage rec={rec} problem={problem} hint="Hold, talk, let go" className="min-h-0 flex-1" />
+      )}
     </Screen>
+  );
+}
+
+function IconButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface font-display text-lead text-ink transition-transform duration-100 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-40"
+    >
+      <span aria-hidden="true">{children}</span>
+    </button>
   );
 }

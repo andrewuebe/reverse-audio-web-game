@@ -16,6 +16,10 @@ import {
 /**
  * Player B listens to the reversed original (max 3 plays, P7) and records an imitation.
  * Never shows the prompt text or plays the forward original.
+ *
+ * Layout (spec 09): compact title, listen card, record stage as the flexible centre.
+ * Listen is the accent action while the mic is locked; once unlocked it drops to
+ * secondary so the record button leads, and after a take the confirm is the only accent.
  */
 export default function ImitateScreen() {
   const { state, dispatch } = useGame();
@@ -44,64 +48,74 @@ export default function ImitateScreen() {
 
   return (
     <Screen
+      fit
       top={<TurnHeader who={b} />}
+      bodyClassName="gap-5 short:gap-3"
       actions={
         take ? (
           <TakeActions
             buffer={take.buffer}
-            playLabel="Hear my take"
+            playLabel="Play back"
             confirmLabel="Flip it! 🔄"
             onRetake={rec.reset}
             onConfirm={flip}
           />
-        ) : (
-          <RecordStage
-            rec={rec}
-            problem={problem}
-            hint="Copy every weird sound!"
-            disabled={!unlocked}
-            lockedHint="Listen first, then copy it"
-          />
-        )
+        ) : undefined
       }
     >
-      <div className="flex flex-col gap-4">
-        <BigTitle kicker="🦜 Copycat">{b}, copy this backwards sound</BigTitle>
+      {/* The header already names the copycat; the kicker is flavour and steps aside on tiny screens. */}
+      <BigTitle kicker={<span className="tiny:hidden">🦜 Copycat</span>} className="shrink-0 short:gap-1">
+        Copy this backwards sound
+      </BigTitle>
 
-        <Card
-          tone="raised"
-          className={cx('flex flex-col items-center gap-4', playing && 'ring-4 ring-play')}
-        >
-          {reversed ? (
-            <>
-              <PlayButton
-                buffer={reversed}
-                label={left === MAX_LISTENS ? 'Listen' : 'Listen again'}
-                playingLabel="Listening…"
-                variant="primary"
-                size="xl"
-                block
-                disabled={outOfListens || busy}
-                onPlayStart={() => {
-                  setPlaying(true);
-                  dispatch({ type: 'LISTEN_USED' });
-                }}
-                onEnded={() => setPlaying(false)}
-              />
-              <ListenPips remaining={left} total={MAX_LISTENS} />
-              {outOfListens && (
-                <p className="text-center text-lead font-semibold text-muted">
-                  No listens left, go with your gut 💪
-                </p>
-              )}
-            </>
-          ) : (
-            <p className="text-center text-lead text-muted">No sound to copy this time, just wing it!</p>
-          )}
-        </Card>
+      <Card
+        tone="raised"
+        className={cx(
+          'flex shrink-0 flex-col items-center gap-3 short:gap-2 tiny:p-3',
+          'transition-shadow duration-150',
+          playing && 'ring-4 ring-play',
+        )}
+      >
+        {reversed ? (
+          <>
+            <PlayButton
+              buffer={reversed}
+              label={left === MAX_LISTENS ? 'Listen' : 'Listen again'}
+              playingLabel="Listening…"
+              variant={unlocked ? 'secondary' : 'primary'}
+              size={unlocked ? 'lg' : 'xl'}
+              block
+              disabled={outOfListens || busy}
+              onPlayStart={() => {
+                setPlaying(true);
+                dispatch({ type: 'LISTEN_USED' });
+              }}
+              onEnded={() => setPlaying(false)}
+            />
+            <div className="flex items-center gap-3">
+              <ListenPips remaining={left} total={MAX_LISTENS} showLabel={!outOfListens} />
+              {outOfListens && <p className="text-body font-semibold text-muted">Go with your gut 💪</p>}
+            </div>
+          </>
+        ) : (
+          <p className="text-center text-body text-muted">No sound to copy this time, just wing it!</p>
+        )}
+      </Card>
 
-        {take && <TakeCard buffer={take.buffer} durationSec={take.durationSec} title="Nice copy! 🦜" />}
-      </div>
+      {take ? (
+        <div className="flex min-h-0 flex-1 flex-col justify-center-safe">
+          <TakeCard buffer={take.buffer} durationSec={take.durationSec} title="Nice copy! 🦜" className="tiny:p-3" />
+        </div>
+      ) : (
+        <RecordStage
+          rec={rec}
+          problem={problem}
+          hint="Copy every weird sound!"
+          disabled={!unlocked}
+          lockedHint="Listen first, then copy it"
+          className="min-h-0 flex-1"
+        />
+      )}
     </Screen>
   );
 }
