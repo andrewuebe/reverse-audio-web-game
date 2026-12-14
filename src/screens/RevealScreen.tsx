@@ -82,9 +82,15 @@ export default function RevealScreen() {
   const shortName = b.length <= 9;
   const heroSize = shortName ? 'hero' : 'title';
   const bName = shortName ? <span className="whitespace-nowrap">{b}</span> : b;
-  // Long phrases drop from title to lead so the original card stays at two lines.
+  // Phrase size steps down with length so the original card stays at two lines.
   const phrase = turn.promptText;
-  const phraseSize = phrase && phrase.length > 22 ? 'text-lead' : 'text-title';
+  const phraseSize = !phrase
+    ? 'text-[1.625rem] leading-[1.15] tiny:text-lead'
+    : phrase.length <= 14
+      ? 'text-hero tiny:text-title'
+      : phrase.length <= 22
+        ? 'text-title'
+        : 'text-[1.625rem] leading-[1.15] tiny:text-lead';
 
   const reveal = () => {
     if (clips.original) original.play(clips.original, { id: 'original' });
@@ -146,13 +152,14 @@ export default function RevealScreen() {
     );
   } else {
     body = (
-      <div className="flex min-h-0 flex-1 flex-col justify-center-safe gap-4 short:gap-3">
+      // Top-anchored column; the stage card absorbs the spare height (phrase centred in it).
+      <div className="flex min-h-0 flex-1 flex-col gap-4 short:gap-3">
         <Card
           tone="stage"
           className={cx(
-            'flex shrink-0 flex-col gap-1 tiny:p-3 motion-safe:animate-pop-in',
-            'transition-shadow duration-150',
-            original.isPlaying && 'ring-4 ring-secondary',
+            'flex min-h-0 flex-1 flex-col justify-center-safe gap-2 tiny:gap-1 tiny:p-3',
+            'motion-safe:animate-[pop-in_220ms_ease-out_both] transition-shadow duration-150',
+            original.isPlaying && 'ring-4 ring-inset ring-secondary',
           )}
         >
           <p
@@ -164,23 +171,31 @@ export default function RevealScreen() {
           >
             {original.isPlaying ? '🔊 Playing the original…' : `${a} said`}
           </p>
-          <p className={cx('font-display font-bold text-balance', phrase ? phraseSize : 'text-lead')}>
+          <p className={cx('font-display font-bold text-balance [overflow-wrap:anywhere]', phraseSize)}>
             {phrase ? `“${phrase}”` : `Did it match ${b}’s guess?`}
           </p>
         </Card>
-        <h2 className="shrink-0 font-display text-lead font-bold text-balance">
+        {/* The screen's instruction: title-size on tall screens, never below lead, two lines max. */}
+        <h2
+          className={cx(
+            'shrink-0 font-display leading-[1.12] font-bold tracking-tight text-balance [overflow-wrap:anywhere]',
+            // Two long names would need three lines at title size; hold them at 28px.
+            a.length + b.length > 18 ? 'text-[1.75rem]' : 'text-title short:text-[1.75rem]',
+            'tiny:text-[1.375rem]',
+          )}
+        >
           {a}, how did {b} do?
         </h2>
         <div className="grid shrink-0 grid-cols-2 gap-2" role="group" aria-label="Replay clips">
-          <PlayButton buffer={clips.original} label="Original" playingLabel="Original" size="md" className="min-h-14! short:min-h-12!" />
-          <PlayButton buffer={clips.reversed} label="Backwards" playingLabel="Backwards" size="md" className="min-h-14! short:min-h-12!" />
+          <PlayButton buffer={clips.original} label="Original" playingLabel="Original" size="md" className="min-h-14! tiny:min-h-12!" />
+          <PlayButton buffer={clips.reversed} label="Backwards" playingLabel="Backwards" size="md" className="min-h-14! tiny:min-h-12!" />
           <PlayButton
             buffer={clips.imitation}
             label="Copy"
             playingLabel="Copy"
             srLabel={`${b}’s copy`}
             size="md"
-            className="min-h-14! short:min-h-12!"
+            className="min-h-14! tiny:min-h-12!"
           />
           <PlayButton
             buffer={clips.imitationReversed}
@@ -188,7 +203,7 @@ export default function RevealScreen() {
             playingLabel="Flipped"
             srLabel={`${b}’s copy, flipped back`}
             size="md"
-            className="min-h-14! short:min-h-12!"
+            className="min-h-14! tiny:min-h-12!"
           />
         </div>
       </div>
