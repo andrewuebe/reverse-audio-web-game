@@ -31,9 +31,10 @@ import {
   togglePlayerTeam,
 } from '@/components/onboarding/setupDraft';
 
-const TEAM_STYLE: Record<TeamId, { border: string; text: string; tone: 'teamA' | 'teamB' }> = {
-  A: { border: 'border-team-a', text: 'text-team-a', tone: 'teamA' },
-  B: { border: 'border-team-b', text: 'text-team-b', tone: 'teamB' },
+// Team colour is identity only (spec 09): card border + count pill, never text or fills.
+const TEAM_STYLE: Record<TeamId, { border: string; tone: 'teamA' | 'teamB' }> = {
+  A: { border: 'border-team-a', tone: 'teamA' },
+  B: { border: 'border-team-b', tone: 'teamB' },
 };
 
 /** Spec 05: game setup (mode, players, teams, rounds). */
@@ -131,13 +132,13 @@ export default function SetupScreen() {
     <Screen
       top={
         <>
-          <Button variant="ghost" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3" aria-label="Back to home">
+          <Button variant="ghost" size="md" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3 text-lead" aria-label="Back to home">
             <span aria-hidden="true">←</span> Back
           </Button>
           <h1 className="font-display text-lead font-bold">New game</h1>
         </>
       }
-      bodyClassName="gap-7 pb-10"
+      bodyClassName="gap-7 pb-10 short:gap-5 short:pb-6"
       actions={
         <>
           <p
@@ -152,20 +153,20 @@ export default function SetupScreen() {
         </>
       }
     >
-      <section className="flex flex-col gap-3" aria-labelledby="setup-mode">
+      <section className="flex flex-col gap-3 short:gap-2" aria-labelledby="setup-mode">
         <h2 id="setup-mode" className="font-display text-body font-semibold text-muted">
           How are you playing?
         </h2>
         <ModeToggle value={draft.mode} onChange={(m) => update((d) => setMode(d, m))} />
       </section>
 
-      <section className="flex flex-col gap-3" aria-labelledby="setup-players">
+      <section className="flex flex-col gap-3 short:gap-2" aria-labelledby="setup-players">
         <div className="flex items-center justify-between gap-3">
           <h2 id="setup-players" className="font-display text-body font-semibold text-muted">
             Players <span className="tabular-nums">({draft.players.length}/{MAX_PLAYERS})</span>
           </h2>
           {teams && (
-            <Button variant="secondary" onClick={() => update((d) => shuffleTeams(d))} icon="🔀" className="px-4 text-body">
+            <Button variant="secondary" size="md" onClick={() => update((d) => shuffleTeams(d))} icon="🔀" className="px-3 shadow-pop-sm">
               Shuffle teams
             </Button>
           )}
@@ -176,7 +177,7 @@ export default function SetupScreen() {
             const members = ordered.filter((p) => p.teamId === id);
             const style = TEAM_STYLE[id];
             return (
-              <div key={id} className={cx('flex flex-col gap-3 rounded-card border-l-8 bg-surface p-4', style.border)}>
+              <div key={id} className={cx('flex flex-col gap-3 rounded-card border-l-8 bg-surface p-4 short:gap-2 short:p-3', style.border)}>
                 <div className="flex items-center gap-3">
                   <input
                     type="text"
@@ -192,17 +193,14 @@ export default function SetupScreen() {
                       const el = e.currentTarget;
                       window.setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
                     }}
-                    className={cx(
-                      'min-h-14 min-w-0 flex-1 rounded-button border-2 border-transparent bg-transparent px-2 font-display text-title font-bold outline-none focus:border-line focus:bg-surface-2',
-                      style.text,
-                    )}
+                    className="min-h-12 min-w-0 flex-1 rounded-button border-2 border-transparent bg-transparent px-2 font-display text-lead font-bold text-ink outline-none focus:border-secondary focus:bg-surface-2"
                   />
                   <Badge tone={style.tone} className="shrink-0 tabular-nums">
                     {members.length}
                   </Badge>
                 </div>
                 {members.length > 0 ? (
-                  <ul className="flex flex-col gap-3">{members.map(renderRow)}</ul>
+                  <ul className="flex flex-col gap-3 short:gap-2">{members.map(renderRow)}</ul>
                 ) : (
                   <p className="text-body text-muted">Tap a player&apos;s face to move them here.</p>
                 )}
@@ -210,21 +208,21 @@ export default function SetupScreen() {
             );
           })
         ) : (
-          <ul className="flex flex-col gap-3">{draft.players.map(renderRow)}</ul>
+          <ul className="flex flex-col gap-3 short:gap-2">{draft.players.map(renderRow)}</ul>
         )}
 
-        {teams && <p className="text-body text-muted">Tap a face to switch teams.</p>}
+        {teams && <p className="text-note text-muted">Tap a face to switch teams.</p>}
 
         <Button variant="secondary" block onClick={add} disabled={full} icon="＋">
           {full ? `${MAX_PLAYERS} players max` : 'Add player'}
         </Button>
       </section>
 
-      <section className="flex flex-col gap-3" aria-labelledby="setup-rounds">
+      <section className="flex flex-col gap-3 short:gap-2" aria-labelledby="setup-rounds">
         <h2 id="setup-rounds" className="font-display text-body font-semibold text-muted">
           Rounds
         </h2>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-surface p-4 short:p-3">
           <Stepper
             label="Rounds"
             hideLabel

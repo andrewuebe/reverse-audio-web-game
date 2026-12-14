@@ -81,8 +81,9 @@ describe('setupDraft', () => {
 
   it('summarises turns and time', () => {
     let d = addPlayer(initialDraft(null));
-    expect(summarize(d)).toBe('2 rounds × 3 players = 6 turns · about 6 min');
+    const plain = (s: string) => s.replace(/ /g, ' ');
+    expect(plain(summarize(d))).toBe('6 turns · about 6 min');
     d = setMode({ ...d, rounds: 1 }, 'teams');
-    expect(summarize(d)).toBe('1 round × 2 teams = 2 turns · about 2 min');
+    expect(plain(summarize(d))).toBe('2 turns · about 2 min');
   });
 });

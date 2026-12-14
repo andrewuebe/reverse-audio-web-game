@@ -109,13 +109,12 @@ export function setRounds(draft: GameSettings, rounds: number): GameSettings {
   return { ...draft, rounds };
 }
 
-/** "2 rounds × 3 players = 6 turns · about 6 min" (≈1 min per turn). */
+/**
+ * "6 turns · about 6 min" (≈1 min per turn). One short line for the sticky footer
+ * (spec 09); non-breaking spaces keep "about 6 min" from orphaning on narrow phones.
+ * The rounds row already explains how turns are made up.
+ */
 export function summarize(draft: GameSettings): string {
-  const { rounds, mode, players } = draft;
-  const units = mode === 'teams' ? 2 : players.length;
-  const unitLabel = mode === 'teams' ? 'teams' : units === 1 ? 'player' : 'players';
   const turns = totalTurns(draft);
-  return `${rounds} ${rounds === 1 ? 'round' : 'rounds'} × ${units} ${unitLabel} = ${turns} ${
-    turns === 1 ? 'turn' : 'turns'
-  } · about ${Math.max(1, turns)} min`;
+  return `${turns} ${turns === 1 ? 'turn' : 'turns'} · about ${Math.max(1, turns)} min`;
 }

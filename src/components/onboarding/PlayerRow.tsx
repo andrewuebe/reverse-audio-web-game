@@ -92,8 +92,8 @@ export function PlayerRow({
           }}
           onBlur={() => onFocusChange(false)}
           className={cx(
-            'min-h-14 min-w-0 flex-1 rounded-button border-2 bg-surface-2 px-4 font-display text-lead text-ink',
-            'outline-none placeholder:text-muted/70 focus:border-accent',
+            'min-h-14 min-w-0 flex-1 rounded-button border-2 bg-surface-2 px-3 font-display text-lead text-ink',
+            'outline-none placeholder:text-muted/70 focus:border-secondary',
             error ? 'border-danger' : 'border-line',
           )}
         />
@@ -102,7 +102,7 @@ export function PlayerRow({
           onClick={onRemove}
           disabled={!canRemove}
           aria-label={`Remove ${player.name || label}`}
-          className="flex size-14 shrink-0 items-center justify-center rounded-button text-lead text-muted hover:bg-surface active:bg-surface-2 disabled:opacity-25"
+          className="-mr-1 flex h-14 w-11 shrink-0 items-center justify-center rounded-button text-lead text-muted hover:bg-surface active:bg-surface-2 disabled:opacity-25"
         >
           ✕
         </button>
