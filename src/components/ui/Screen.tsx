@@ -31,7 +31,9 @@ export function Screen({ top, actions, children, fit, center, className, bodyCla
       {top != null && <header className="flex min-h-14 shrink-0 items-center gap-3 pb-2 short:min-h-12 short:pb-1">{top}</header>}
       <div
         className={cx(
-          'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain py-2 short:py-1',
+          // overflow-x-hidden: never a sideways scrollbar. The -mx-2/px-2 bleed keeps focus rings
+          // (3px + 3px offset) and edge shadows inside the clip without changing content width.
+          '-mx-2 flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-2 short:py-1',
           // In a scrolling column, children must overflow (scroll), never get squashed.
           !fit && '*:shrink-0',
           center && 'justify-center-safe',

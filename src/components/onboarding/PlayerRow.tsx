@@ -102,7 +102,7 @@ export function PlayerRow({
           onClick={onRemove}
           disabled={!canRemove}
           aria-label={`Remove ${player.name || label}`}
-          className="-mr-1 flex h-14 w-11 shrink-0 items-center justify-center rounded-button text-lead text-muted hover:bg-surface active:bg-surface-2 disabled:opacity-25"
+          className="flex h-14 w-11 shrink-0 items-center justify-center rounded-button text-lead text-muted hover:bg-surface active:bg-surface-2 disabled:opacity-25"
         >
           ✕
         </button>
