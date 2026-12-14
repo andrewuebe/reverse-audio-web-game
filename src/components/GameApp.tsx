@@ -9,6 +9,7 @@ import {
   GameProvider,
   defaultChainSettings,
   defaultQuickPlaySettings,
+  getLinkPosition,
   useGame,
   type GameAction,
   type Phase,
@@ -94,6 +95,7 @@ function DebugStrip() {
   const { state, dispatch } = useGame();
   const [open, setOpen] = useState(false);
   const turn = state.turns[state.currentTurn];
+  const link = getLinkPosition(state); // Chain only
 
   return (
     <div className="pointer-events-none fixed top-1/2 right-0 z-50 flex -translate-y-1/2 items-center text-xs">
@@ -105,6 +107,7 @@ function DebugStrip() {
           <div className="font-mono text-ink">
             dev · {state.phase}
             {state.settings ? ` · ${state.currentTurn + 1}/${state.turns.length}` : ''}
+            {link ? ` · link ${link.position}/${link.total}` : ''}
           </div>
           <div className="font-mono break-all">
             {state.gameId} · mic {state.micReady ? 'on' : 'off'}
