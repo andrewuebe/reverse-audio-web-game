@@ -24,12 +24,22 @@ const GLYPH_PATHS: Record<Verdict, string> = {
 
 function VerdictGlyph({ verdict }: { verdict: Verdict }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-10" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-10 short:size-9"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={GLYPH_PATHS[verdict]} />
     </svg>
   );
 }
 
+// Verdict buttons stay solid semantic fills (spec 09 rule 5: they are the actions here).
 const VERDICTS: Array<{ verdict: Verdict; label: string; className: string }> = [
   { verdict: 'correct', label: 'Nailed it', className: 'bg-success' },
   { verdict: 'close', label: 'Close', className: 'bg-warn' },
@@ -38,11 +48,11 @@ const VERDICTS: Array<{ verdict: Verdict; label: string; className: string }> = 
 
 function StepDots({ step }: { step: Step }) {
   return (
-    <ol className="flex gap-2" aria-label={`Step ${step} of 3`}>
+    <ol className="flex shrink-0 gap-2" aria-label={`Step ${step} of 3`}>
       {STEPS.map(({ n, label }) => (
-        <li key={n}>
-          <Pill tone={n === step ? 'accent' : 'neutral'} className={cx(n < step && 'opacity-60')}>
-            {n < step ? '✓' : n}. {label}
+        <li key={n} aria-current={n === step ? 'step' : undefined}>
+          <Pill tone={n === step ? 'secondary' : 'neutral'} className={cx(n < step && 'opacity-70')}>
+            {n < step ? `✓ ${label}` : `${n}. ${label}`}
           </Pill>
         </li>
       ))}
@@ -53,6 +63,7 @@ function StepDots({ step }: { step: Step }) {
 /**
  * Everyone watches (P6): flipped imitation auto-plays → B guesses aloud → reveal the
  * original → A judges. All four clips stay replayable on the judge step.
+ * Every step fits 360x600 without scrolling (spec 09).
  */
 export default function RevealScreen() {
   const { state, dispatch } = useGame();
@@ -71,6 +82,9 @@ export default function RevealScreen() {
   const shortName = b.length <= 9;
   const heroSize = shortName ? 'hero' : 'title';
   const bName = shortName ? <span className="whitespace-nowrap">{b}</span> : b;
+  // Long phrases drop from title to lead so the original card stays at two lines.
+  const phrase = turn.promptText;
+  const phraseSize = phrase && phrase.length > 22 ? 'text-lead' : 'text-title';
 
   const reveal = () => {
     if (clips.original) original.play(clips.original, { id: 'original' });
@@ -82,7 +96,7 @@ export default function RevealScreen() {
 
   if (step === 1) {
     body = (
-      <>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-4 text-center short:gap-3">
         <BigTitle size={heroSize}>Here’s {bName} flipped back…</BigTitle>
         <p className="text-lead text-muted">Everyone listen closely 👂</p>
         <PlayButton
@@ -93,11 +107,12 @@ export default function RevealScreen() {
           size="xl"
           block
           autoPlay
+          className="mt-2 short:mt-1"
           onEnded={(r) => {
             if (r === 'ended') setStep(2);
           }}
         />
-      </>
+      </div>
     );
     actions = (
       <Button variant="secondary" block onClick={() => setStep(2)}>
@@ -106,68 +121,93 @@ export default function RevealScreen() {
     );
   } else if (step === 2) {
     body = (
-      <>
-        <p aria-hidden="true" className="text-mega leading-none motion-safe:animate-pop-in">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-4 text-center short:gap-3">
+        <p
+          aria-hidden="true"
+          className="text-mega leading-none short:text-[3.5rem] tiny:text-5xl motion-safe:animate-pop-in"
+        >
           🤔
         </p>
         <BigTitle size={heroSize}>{bName}, what’s the phrase?</BigTitle>
-        <p className="font-display text-title font-bold text-accent">Say it out loud!</p>
+        <p className="font-display text-title font-bold text-secondary">Say it out loud!</p>
         <PlayButton
           buffer={clips.imitationReversed}
           label="Hear it flipped again"
           playingLabel="Playing…"
           block
+          className="mt-2 short:mt-1"
         />
-      </>
+      </div>
     );
     actions = (
-      <Button size="xl" block onClick={reveal} icon={<PlayIcon className="size-7" />}>
+      <Button size="xl" block onClick={reveal} icon={<PlayIcon className="size-7 short:size-6" />}>
         Reveal the original
       </Button>
     );
   } else {
     body = (
-      <>
+      <div className="flex min-h-0 flex-1 flex-col justify-center-safe gap-4 short:gap-3">
         <Card
-          tone="accent"
+          tone="stage"
           className={cx(
-            'flex flex-col gap-2 motion-safe:animate-pop-in',
-            original.isPlaying && 'ring-4 ring-ink',
+            'flex shrink-0 flex-col gap-1 tiny:p-3 motion-safe:animate-pop-in',
+            'transition-shadow duration-150',
+            original.isPlaying && 'ring-4 ring-secondary',
           )}
         >
-          <p className="font-display text-body font-semibold uppercase tracking-widest opacity-70">
+          <p
+            aria-live="polite"
+            className={cx(
+              'font-display text-note font-semibold uppercase tracking-widest',
+              original.isPlaying ? 'text-secondary' : 'text-muted',
+            )}
+          >
             {original.isPlaying ? '🔊 Playing the original…' : `${a} said`}
           </p>
-          <p className="font-display text-title font-bold text-balance">
-            {turn.promptText ? `“${turn.promptText}”` : `Did it match ${b}’s guess?`}
+          <p className={cx('font-display font-bold text-balance', phrase ? phraseSize : 'text-lead')}>
+            {phrase ? `“${phrase}”` : `Did it match ${b}’s guess?`}
           </p>
         </Card>
-        <BigTitle as="h2">
+        <h2 className="shrink-0 font-display text-lead font-bold text-balance">
           {a}, how did {b} do?
-        </BigTitle>
-        <div className="grid grid-cols-2 gap-2" aria-label="Replay clips">
-          <PlayButton buffer={clips.original} label="Original" playingLabel="Original" />
-          <PlayButton buffer={clips.reversed} label="Backwards" playingLabel="Backwards" />
-          <PlayButton buffer={clips.imitation} label={`${b}’s copy`} playingLabel={`${b}’s copy`} />
-          <PlayButton buffer={clips.imitationReversed} label="Flipped" playingLabel="Flipped" />
+        </h2>
+        <div className="grid shrink-0 grid-cols-2 gap-2" role="group" aria-label="Replay clips">
+          <PlayButton buffer={clips.original} label="Original" playingLabel="Original" size="md" className="min-h-14! short:min-h-12!" />
+          <PlayButton buffer={clips.reversed} label="Backwards" playingLabel="Backwards" size="md" className="min-h-14! short:min-h-12!" />
+          <PlayButton
+            buffer={clips.imitation}
+            label="Copy"
+            playingLabel="Copy"
+            srLabel={`${b}’s copy`}
+            size="md"
+            className="min-h-14! short:min-h-12!"
+          />
+          <PlayButton
+            buffer={clips.imitationReversed}
+            label="Flipped"
+            playingLabel="Flipped"
+            srLabel={`${b}’s copy, flipped back`}
+            size="md"
+            className="min-h-14! short:min-h-12!"
+          />
         </div>
-      </>
+      </div>
     );
     actions = (
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label={`${a}, judge the guess`}>
         {VERDICTS.map(({ verdict, label, className }) => (
           <button
             key={verdict}
             type="button"
             onClick={() => dispatch({ type: 'JUDGE', verdict })}
             className={cx(
-              'flex min-h-28 flex-col items-center justify-center gap-1 rounded-button font-display font-bold text-on-color shadow-pop',
+              'flex min-h-24 flex-col items-center justify-center gap-1 rounded-button font-display font-bold text-on-color shadow-pop short:min-h-22',
               'transition-transform duration-100 active:translate-y-0.5 active:shadow-pop-sm',
               className,
             )}
           >
             <VerdictGlyph verdict={verdict} />
-            <span className="text-lead leading-tight">{label}</span>
+            <span className="whitespace-nowrap text-lead leading-tight">{label}</span>
           </button>
         ))}
       </div>
@@ -175,8 +215,8 @@ export default function RevealScreen() {
   }
 
   return (
-    <Screen top={<TurnHeader />} actions={actions}>
-      <div key={step} className="flex flex-col gap-5">
+    <Screen fit top={<TurnHeader />} actions={actions}>
+      <div key={step} className="flex min-h-0 flex-1 flex-col gap-5 short:gap-3">
         <StepDots step={step} />
         {body}
       </div>
