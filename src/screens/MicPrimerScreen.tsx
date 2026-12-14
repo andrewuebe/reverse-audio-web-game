@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { getMicPermission, requestMic, unlockAudio, type MicErrorReason } from '@/audio';
 import { useGame } from '@/game';
+import { track } from '@/lib/track';
 import { Button, Screen, cx } from '@/components/ui';
 import { DeniedHelp, useBrowserInfo } from '@/components/onboarding';
 
@@ -33,6 +34,7 @@ export default function MicPrimerScreen() {
     void unlockAudio(); // inside the tap gesture (iOS)
     setStatus('asking');
     const r = await requestMic();
+    track('mic_permission', { result: r.ok ? 'granted' : r.reason }); // PRD metric: ≥85% grant
     if (r.ok) dispatch({ type: 'MIC_READY' });
     else setStatus(r.reason);
   };
