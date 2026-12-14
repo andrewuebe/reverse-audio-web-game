@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Button, Card, cx } from '@/components/ui';
+import { Button, cx } from '@/components/ui';
 
 /** Chromium's install event (not in lib.dom). */
 interface BeforeInstallPromptEvent extends Event {
@@ -41,7 +41,7 @@ export interface InstallHintProps {
  * Dismissible "Add to Home Screen" hint. Android/desktop Chromium: shows an
  * Install button once `beforeinstallprompt` fires. iOS Safari: share-sheet
  * instructions. Hidden when already installed or once dismissed (persisted).
- * Exported for the Home screen; not mounted by default.
+ * Rendered as a compact single-row banner on the Home screen.
  */
 export function InstallHint({ className }: InstallHintProps) {
   const platform = useSyncExternalStore<Platform>(noopSubscribe, readPlatform, () => 'none');
@@ -74,19 +74,29 @@ export function InstallHint({ className }: InstallHintProps) {
   if (dismissed) return null;
   if (!deferred && platform !== 'ios') return null;
 
+  // Compact single-row banner (spec 09), ~64px: icon · one line of text (+ iOS how-to) · action · dismiss.
   return (
-    <Card tone="raised" className={cx('flex flex-col gap-3', className)} role="note">
-      <p className="font-display text-lead text-ink">Play it like an app</p>
-      {deferred ? (
-        <p className="text-body text-muted">Add Backtalk to your home screen for full-screen fun.</p>
-      ) : (
-        <p className="text-body text-muted">
-          Tap the Share button, then <span className="text-ink">Add to Home Screen</span>.
-        </p>
+    <div
+      role="note"
+      aria-label="Install Backtalk"
+      className={cx(
+        'flex min-h-16 w-full items-center gap-2 rounded-2xl border-2 border-line bg-surface-2/90 py-1.5 pr-1 pl-2.5 text-left',
+        className,
       )}
-      <div className="flex gap-3">
-        {deferred && (
+    >
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-stage text-[1.25rem] leading-none"
+      >
+        📲
+      </span>
+      {deferred ? (
+        <>
+          <p className="min-w-0 flex-1 font-display text-body font-semibold leading-tight text-ink">Get the app</p>
           <Button
+            size="md"
+            variant="secondary"
+            className="shrink-0 px-3 shadow-pop-sm"
             onClick={async () => {
               await deferred.prompt();
               await deferred.userChoice.catch(() => undefined);
@@ -95,12 +105,25 @@ export function InstallHint({ className }: InstallHintProps) {
           >
             Install
           </Button>
-        )}
-        <Button variant="ghost" onClick={dismiss}>
-          Not now
-        </Button>
-      </div>
-    </Card>
+        </>
+      ) : (
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p className="font-display text-body font-semibold leading-tight text-ink">Play it like an app</p>
+          <p className="text-note leading-snug text-muted">
+            Share <span aria-hidden="true">→</span>
+            <span className="sr-only">, then</span> <span className="text-ink">Add to Home Screen</span>
+          </p>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Dismiss install hint"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-body text-muted hover:bg-surface hover:text-ink"
+      >
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
   );
 }
 
