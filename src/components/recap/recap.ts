@@ -106,6 +106,11 @@ export function winnerHeadline(winners: readonly ScoreRow[]): Headline {
   return { title: "It's a tie!", subtitle: `${joinNames(winners.map((w) => w.name))} · ${ptsLabel} each` };
 }
 
+/** Competition ranks for sorted rows (ties share a rank): [5,5,3] → [1,1,3]. */
+export function rankScores(rows: readonly ScoreRow[]): number[] {
+  return rows.map((r) => rows.findIndex((x) => x.points === r.points) + 1);
+}
+
 /** Feedback line after a share attempt; null = say nothing (user cancelled). */
 export function shareFeedback(result: ShareResult): { text: string; tone: 'success' | 'danger' } | null {
   switch (result) {

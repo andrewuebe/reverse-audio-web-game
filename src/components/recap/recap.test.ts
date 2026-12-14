@@ -6,6 +6,7 @@ import {
   orderHighlights,
   pickClipOfTheGame,
   presentKinds,
+  rankScores,
   shareFeedback,
   shareMetaFor,
   verdictBadge,
@@ -115,6 +116,13 @@ describe('winnerHeadline', () => {
   });
   it('handles no game', () => {
     expect(winnerHeadline([]).title).toBe('Game over!');
+  });
+});
+
+describe('rankScores', () => {
+  it('gives tied rows the same rank', () => {
+    expect(rankScores([row('a', 5), row('b', 5), row('c', 3), row('d', 0)])).toEqual([1, 1, 3, 4]);
+    expect(rankScores([])).toEqual([]);
   });
 });
 
