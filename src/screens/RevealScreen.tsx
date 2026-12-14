@@ -152,12 +152,15 @@ export default function RevealScreen() {
     );
   } else {
     body = (
-      // Top-anchored column; the stage card absorbs the spare height (phrase centred in it).
-      <div className="flex min-h-0 flex-1 flex-col gap-4 short:gap-3">
+      // With a known phrase the stage card absorbs the spare height and shows it big. Without one
+      // (the recorder made up their own) the app can't show it: a compact note asks them to say
+      // it, and the group is centred so the question below stays the headline.
+      <div className={cx('flex min-h-0 flex-1 flex-col gap-4 short:gap-3', !phrase && 'justify-center-safe')}>
         <Card
           tone="stage"
           className={cx(
-            'flex min-h-0 flex-1 flex-col justify-center-safe gap-2 tiny:gap-1 tiny:p-3',
+            'flex min-h-0 flex-col items-center justify-center-safe gap-2 text-center tiny:gap-1 tiny:p-3',
+            phrase ? 'flex-1' : 'shrink-0',
             'motion-safe:animate-[pop-in_220ms_ease-out_both] transition-shadow duration-150',
             original.isPlaying && 'ring-4 ring-inset ring-secondary',
           )}
@@ -169,11 +172,17 @@ export default function RevealScreen() {
               original.isPlaying ? 'text-secondary' : 'text-muted',
             )}
           >
-            {original.isPlaying ? '🔊 Playing the original…' : `${a} said`}
+            {original.isPlaying ? '🔊 Playing the original…' : phrase ? `${a} said` : 'The secret phrase'}
           </p>
-          <p className={cx('font-display font-bold text-balance [overflow-wrap:anywhere]', phraseSize)}>
-            {phrase ? `“${phrase}”` : `Did it match ${b}’s guess?`}
-          </p>
+          {phrase ? (
+            <p className={cx('font-display font-bold text-balance [overflow-wrap:anywhere]', phraseSize)}>
+              “{phrase}”
+            </p>
+          ) : (
+            <p className="font-display text-lead font-semibold text-balance [overflow-wrap:anywhere]">
+              {a}, tell everyone what you said
+            </p>
+          )}
         </Card>
         {/* The screen's instruction: title-size on tall screens, never below lead, two lines max. */}
         <h2
