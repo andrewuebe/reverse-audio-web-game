@@ -175,7 +175,10 @@ export function HoldToRecordButton({
             ? 'bg-rec text-rec-ink'
             : busy
               ? 'bg-surface text-muted'
-              : 'bg-surface-2 text-ink shadow-pop',
+              : disabled
+                ? 'bg-surface text-muted'
+                : // Idle reads as "press me" without the accent: rec-tinted rim + rec mic badge.
+                  'border-2 border-rec/60 bg-surface-2 text-ink shadow-pop',
           (held || recording) && 'scale-95',
         )}
       >
@@ -191,7 +194,15 @@ export function HoldToRecordButton({
             {busy || status === 'preparing' ? (
               <SpinnerIcon className="size-12 short:size-10 motion-safe:animate-spin" />
             ) : (
-              <MicIcon className={cx('size-14 short:size-11', status === 'error' ? 'text-muted' : 'text-rec')} />
+              <span
+                aria-hidden="true"
+                className={cx(
+                  'grid size-14 shrink-0 place-items-center rounded-full short:size-12',
+                  disabled ? 'bg-line text-muted' : 'bg-rec text-rec-ink',
+                )}
+              >
+                <MicIcon className="size-8 short:size-7" />
+              </span>
             )}
             <span className="max-w-[80%] text-center text-lead">{label}</span>
           </>
