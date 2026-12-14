@@ -42,7 +42,7 @@ export function Sheet({ open, onClose, title, children, actions, hideClose, clas
         if (e.target === e.currentTarget) onClose(); // backdrop tap
       }}
       className={cx(
-        'm-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-sheet bg-surface p-0 text-ink',
+        'm-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-sheet bg-surface p-0 text-left text-ink',
         'backdrop:bg-black/65 open:animate-sheet-up',
         className,
       )}

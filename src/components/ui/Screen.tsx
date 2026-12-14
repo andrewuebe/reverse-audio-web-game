@@ -25,8 +25,9 @@ export function Screen({ top, actions, children, center, className, bodyClassNam
       {top != null && <header className="flex min-h-14 shrink-0 items-center gap-3 pb-2">{top}</header>}
       <div
         className={cx(
-          'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain py-2',
-          center && 'justify-center',
+          // *:shrink-0: in a scrolling column, children must overflow (scroll), never get squashed.
+          'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain py-2 *:shrink-0',
+          center && 'justify-center-safe',
           bodyClassName,
         )}
       >
