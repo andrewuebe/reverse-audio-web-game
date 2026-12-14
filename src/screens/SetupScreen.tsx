@@ -138,7 +138,7 @@ export default function SetupScreen() {
           <h1 className="font-display text-lead font-bold">New game</h1>
         </>
       }
-      bodyClassName="gap-7 pb-10 short:gap-5 short:pb-6"
+      bodyClassName="gap-7 pb-10 short:gap-4 short:pb-3"
       actions={
         <>
           <p
@@ -218,11 +218,12 @@ export default function SetupScreen() {
         </Button>
       </section>
 
-      <section className="flex flex-col gap-3 short:gap-2" aria-labelledby="setup-rounds">
-        <h2 id="setup-rounds" className="font-display text-body font-semibold text-muted">
-          Rounds
-        </h2>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-surface p-4 short:p-3">
+      {/* One compact card (spec 09): label left, stepper right, explainer under it. */}
+      <section className="flex flex-col gap-1 rounded-card bg-surface p-4 short:p-3" aria-labelledby="setup-rounds">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="setup-rounds" className="font-display text-body font-semibold text-ink">
+            Rounds
+          </h2>
           <Stepper
             label="Rounds"
             hideLabel
@@ -231,10 +232,10 @@ export default function SetupScreen() {
             max={MAX_ROUNDS}
             onChange={(r) => update((d) => setRounds(d, r))}
           />
-          <p className="text-body text-muted">
-            {teams ? 'Each team records' : 'Everyone records'} {draft.rounds === 1 ? 'once' : `${draft.rounds} times`}.
-          </p>
         </div>
+        <p className="text-note text-muted">
+          {teams ? 'Each team records' : 'Everyone records'} {draft.rounds === 1 ? 'once' : `${draft.rounds} times`}.
+        </p>
       </section>
 
       {problems.length > 1 && (
