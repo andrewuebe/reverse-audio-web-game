@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { unlockAudio } from '@/audio';
 import {
+  CHAIN_TOO_FEW_MESSAGE,
   MAX_NAME_LENGTH,
   MAX_PLAYERS,
   MAX_ROUNDS,
   MIN_ROUNDS,
   MIN_SOLO_PLAYERS,
   MIN_TEAM_PLAYERS,
+  getSelectedFormat,
   normalizeSettings,
   useGame,
   validateSettings,
@@ -19,7 +21,11 @@ import {
 import { Badge, Button, Screen, Stepper, cx } from '@/components/ui';
 import { ModeToggle, PlayerRow } from '@/components/onboarding';
 import {
+  CHAIN_TOO_FEW_NOTE,
   addPlayer,
+  chainLength,
+  chainOrder,
+  initialChainDraft,
   initialDraft,
   removePlayer,
   renamePlayer,
@@ -37,18 +43,31 @@ const TEAM_STYLE: Record<TeamId, { border: string; tone: 'teamA' | 'teamB' }> = 
   B: { border: 'border-team-b', tone: 'teamB' },
 };
 
-/** Spec 05: game setup (mode, players, teams, rounds). */
+/**
+ * Spec 05: game setup (mode, players, teams, rounds).
+ * Spec 12: Chain variant for the format selected on Home (no mode toggle, no rounds,
+ * 3–8 named players in chain order). The Classic draft and `lastSettings` are never touched.
+ */
 export default function SetupScreen() {
   const { state, dispatch } = useGame();
-  const [draft, setDraft] = useState<GameSettings>(() => initialDraft(state.lastSettings));
+  const chain = getSelectedFormat(state) === 'chain';
+  const [draft, setDraft] = useState<GameSettings>(() =>
+    chain ? initialChainDraft(state.lastChainSettings, state.lastSettings) : initialDraft(state.lastSettings),
+  );
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const inputs = useRef(new Map<string, HTMLInputElement>());
   const pendingFocus = useRef<string | null>(null);
 
-  const teams = draft.mode === 'teams';
+  const teams = !chain && draft.mode === 'teams';
   const problems = useMemo(() => validateSettings(normalizeSettings(draft)), [draft]);
   const valid = problems.length === 0;
+  // Chain: removing down to 2 is allowed so the "Try Classic" note can show (PRD S2).
   const minPlayers = teams ? MIN_TEAM_PLAYERS : MIN_SOLO_PLAYERS;
+  // The engine's too-few message is long; the footer uses the short UI note (S2).
+  const shownProblems = useMemo(
+    () => problems.map((p) => (p === CHAIN_TOO_FEW_MESSAGE ? CHAIN_TOO_FEW_NOTE : p)),
+    [problems],
+  );
   const full = draft.players.length >= MAX_PLAYERS;
 
   // Per-field name errors (empty only once the field is left).
@@ -135,42 +154,66 @@ export default function SetupScreen() {
           <Button variant="ghost" size="md" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3 text-lead" aria-label="Back to home">
             <span aria-hidden="true">←</span> Back
           </Button>
-          <h1 className="font-display text-lead font-bold">New game</h1>
+          <h1 className="font-display text-lead font-bold">{chain ? 'New chain' : 'New game'}</h1>
         </>
       }
       bodyClassName="gap-7 pb-10 short:gap-4 short:pb-3"
       actions={
         <>
-          <p
-            aria-live="polite"
-            className={cx('text-center text-body', valid ? 'text-muted' : 'text-warn')}
-          >
-            {valid ? summarize(draft) : problems[0]}
-          </p>
+          {chain && valid ? (
+            // Order truncates with an ellipsis; the length never does (S3).
+            <p aria-live="polite" className="flex min-w-0 justify-center gap-[0.3em] text-center text-body text-muted">
+              <span className="min-w-0 truncate">{chainOrder(draft)}</span>
+              <span className="shrink-0 whitespace-nowrap">· {chainLength(draft.players.length)}</span>
+            </p>
+          ) : (
+            <p
+              aria-live="polite"
+              className={cx('text-center text-body', valid ? 'text-muted' : 'text-warn')}
+            >
+              {valid ? summarize(draft) : shownProblems[0]}
+            </p>
+          )}
           <Button size="xl" block onClick={start} disabled={!valid}>
-            Let&apos;s play!
+            {chain ? 'Start the chain' : <>Let&apos;s play!</>}
           </Button>
         </>
       }
     >
-      <section className="flex flex-col gap-3 short:gap-2" aria-labelledby="setup-mode">
-        <h2 id="setup-mode" className="font-display text-body font-semibold text-muted">
-          How are you playing?
-        </h2>
-        <ModeToggle value={draft.mode} onChange={(m) => update((d) => setMode(d, m))} />
-      </section>
+      {!chain && (
+        <section className="flex flex-col gap-3 short:gap-2" aria-labelledby="setup-mode">
+          <h2 id="setup-mode" className="font-display text-body font-semibold text-muted">
+            How are you playing?
+          </h2>
+          <ModeToggle value={draft.mode} onChange={(m) => update((d) => setMode(d, m))} />
+        </section>
+      )}
 
       <section className="flex flex-col gap-3 short:gap-2" aria-labelledby="setup-players">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="setup-players" className="font-display text-body font-semibold text-muted">
-            Players <span className="tabular-nums">({draft.players.length}/{MAX_PLAYERS})</span>
-          </h2>
-          {teams && (
-            <Button variant="secondary" size="md" onClick={() => update((d) => shuffleTeams(d))} icon="🔀" className="px-3 shadow-pop-sm">
-              Shuffle teams
-            </Button>
-          )}
-        </div>
+        {chain ? (
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="setup-players" className="font-display text-title font-bold text-ink">
+                Who&apos;s in the chain?
+              </h2>
+              <span className="shrink-0 text-body text-muted tabular-nums">
+                {draft.players.length}/{MAX_PLAYERS}
+              </span>
+            </div>
+            <p className="text-body text-muted">Top to bottom is the order.</p>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="setup-players" className="font-display text-body font-semibold text-muted">
+              Players <span className="tabular-nums">({draft.players.length}/{MAX_PLAYERS})</span>
+            </h2>
+            {teams && (
+              <Button variant="secondary" size="md" onClick={() => update((d) => shuffleTeams(d))} icon="🔀" className="px-3 shadow-pop-sm">
+                Shuffle teams
+              </Button>
+            )}
+          </div>
+        )}
 
         {teams ? (
           (['A', 'B'] as const).map((id) => {
@@ -218,29 +261,31 @@ export default function SetupScreen() {
         </Button>
       </section>
 
-      {/* One compact card (spec 09): label left, stepper right, explainer under it. */}
-      <section className="flex flex-col gap-1 rounded-card bg-surface p-4 short:p-3" aria-labelledby="setup-rounds">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="setup-rounds" className="font-display text-body font-semibold text-ink">
-            Rounds
-          </h2>
-          <Stepper
-            label="Rounds"
-            hideLabel
-            value={draft.rounds}
-            min={MIN_ROUNDS}
-            max={MAX_ROUNDS}
-            onChange={(r) => update((d) => setRounds(d, r))}
-          />
-        </div>
-        <p className="text-note text-muted">
-          {teams ? 'Each team records' : 'Everyone records'} {draft.rounds === 1 ? 'once' : `${draft.rounds} times`}.
-        </p>
-      </section>
+      {/* One compact card (spec 09): label left, stepper right, explainer under it. Classic only. */}
+      {!chain && (
+        <section className="flex flex-col gap-1 rounded-card bg-surface p-4 short:p-3" aria-labelledby="setup-rounds">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="setup-rounds" className="font-display text-body font-semibold text-ink">
+              Rounds
+            </h2>
+            <Stepper
+              label="Rounds"
+              hideLabel
+              value={draft.rounds}
+              min={MIN_ROUNDS}
+              max={MAX_ROUNDS}
+              onChange={(r) => update((d) => setRounds(d, r))}
+            />
+          </div>
+          <p className="text-note text-muted">
+            {teams ? 'Each team records' : 'Everyone records'} {draft.rounds === 1 ? 'once' : `${draft.rounds} times`}.
+          </p>
+        </section>
+      )}
 
       {problems.length > 1 && (
         <ul className="flex flex-col gap-1 rounded-card border-2 border-warn/60 p-4 text-body text-warn" aria-label="Fix these to start">
-          {problems.map((p) => (
+          {shownProblems.map((p) => (
             <li key={p}>• {p}</li>
           ))}
         </ul>
