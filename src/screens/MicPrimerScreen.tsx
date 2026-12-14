@@ -1,12 +1,157 @@
 'use client';
 
-import { BigTitle, Pill, Screen } from '@/components/ui';
+import { useEffect, useState } from 'react';
+import { getMicPermission, requestMic, unlockAudio, type MicErrorReason } from '@/audio';
+import { useGame } from '@/game';
+import { Button, Screen, cx } from '@/components/ui';
+import { DeniedHelp, useBrowserInfo } from '@/components/onboarding';
 
-/** Placeholder (spec 01). Replaced by the owning screen spec. */
+type Status = 'checking' | 'idle' | 'asking' | MicErrorReason;
+
+/**
+ * Spec 05: friendly explanation before the system mic prompt (P8 tap 2).
+ * Skips itself (MIC_READY on mount) when permission is already granted.
+ */
 export default function MicPrimerScreen() {
+  const { dispatch } = useGame();
+  const [status, setStatus] = useState<Status>('checking');
+  const { platform, inApp } = useBrowserInfo();
+
+  useEffect(() => {
+    let cancelled = false;
+    getMicPermission().then((p) => {
+      if (cancelled) return;
+      if (p === 'granted') dispatch({ type: 'MIC_READY' });
+      else setStatus(p === 'denied' ? 'denied' : p === 'unsupported' ? 'unsupported' : 'idle');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]);
+
+  const turnOn = async () => {
+    void unlockAudio(); // inside the tap gesture (iOS)
+    setStatus('asking');
+    const r = await requestMic();
+    if (r.ok) dispatch({ type: 'MIC_READY' });
+    else setStatus(r.reason);
+  };
+
+  if (status === 'checking') return null; // no flash before the permission check resolves
+
+  const failed = status !== 'idle' && status !== 'asking';
+  const copy = COPY[status === 'asking' ? 'idle' : status];
+
   return (
-    <Screen center top={<Pill>Placeholder</Pill>}>
-      <BigTitle>MicPrimerScreen</BigTitle>
+    <Screen
+      top={
+        <Button variant="ghost" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3">
+          <span aria-hidden="true">←</span> Home
+        </Button>
+      }
+      bodyClassName="items-center gap-6 text-center"
+      actions={
+        <Button
+          size="xl"
+          block
+          onClick={turnOn}
+          disabled={status === 'asking'}
+          icon={<span className="text-[1.75rem]">{failed ? '🔁' : '🎤'}</span>}
+        >
+          {status === 'asking' ? 'Tap “Allow”…' : failed ? 'Try again' : 'Turn on the mic'}
+        </Button>
+      }
+    >
+      <div className="my-auto flex w-full max-w-md flex-col items-center gap-6 py-2">
+        <div
+          aria-hidden="true"
+          className={cx(
+            'flex size-32 items-center justify-center rounded-full text-[4rem] shadow-pop motion-safe:animate-pop-in',
+            failed ? 'bg-surface-2 text-warn' : 'bg-rec text-rec motion-safe:animate-pulse-ring',
+          )}
+        >
+          <span className="text-[4rem] leading-none">{copy.emoji}</span>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <h1 className="font-display text-title font-bold tracking-tight text-balance">{copy.title}</h1>
+          <p className="text-lead text-muted text-balance" role={failed ? 'alert' : undefined}>
+            {status === 'unsupported' && inApp
+              ? 'Looks like you opened this inside another app, and it won’t share the mic. Open this page in Safari or Chrome instead.'
+              : copy.body}
+          </p>
+        </div>
+
+        {!failed && (
+          <ul className="flex w-full flex-col gap-3 text-left">
+            {PERKS.map((perk) => (
+              <li key={perk.text} className="flex items-center gap-4 rounded-card bg-surface p-4 text-body">
+                <span aria-hidden="true" className="text-[1.75rem] leading-none">
+                  {perk.emoji}
+                </span>
+                {perk.text}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {status === 'denied' && <DeniedHelp platform={platform} />}
+        {status === 'unsupported' && <CopyLinkButton />}
+      </div>
     </Screen>
+  );
+}
+
+const PERKS = [
+  { emoji: '🎙️', text: 'You’ll record short, silly clips: 5 seconds max.' },
+  { emoji: '🔒', text: 'Everything stays on this phone. Nothing is uploaded.' },
+  { emoji: '👆', text: 'Your browser asks next. Tap Allow.' },
+] as const;
+
+const COPY: Record<Exclude<Status, 'checking' | 'asking'>, { emoji: string; title: string; body: string }> = {
+  idle: {
+    emoji: '🎤',
+    title: 'Lend us your voice',
+    body: 'Backtalk needs the mic to record you and flip it backwards.',
+  },
+  denied: {
+    emoji: '🙉',
+    title: 'The mic is blocked',
+    body: 'No worries, you can switch it back on in a few taps:',
+  },
+  unsupported: {
+    emoji: '🧭',
+    title: 'This browser can’t use the mic',
+    body: 'Backtalk needs a secure (https) page in an up-to-date browser. Try opening it in Safari or Chrome.',
+  },
+  'no-device': {
+    emoji: '🔌',
+    title: 'No mic found',
+    body: 'Connect a microphone or headset, then try again.',
+  },
+  error: {
+    emoji: '😵‍💫',
+    title: 'The mic hiccuped',
+    body: 'Something went wrong starting the mic. Close other apps that might be using it, then try again.',
+  },
+};
+
+function CopyLinkButton() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      variant="secondary"
+      block
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          setCopied(true);
+        } catch {
+          // clipboard blocked: nothing else to do
+        }
+      }}
+    >
+      {copied ? 'Link copied ✓' : 'Copy link to this page'}
+    </Button>
   );
 }
