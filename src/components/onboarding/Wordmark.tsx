@@ -20,12 +20,12 @@ export function Wordmark({ className }: WordmarkProps) {
       >
         <RewindGlyph className="size-7 short:size-6" />
       </span>
-      <h1 className="-rotate-3 font-display text-[clamp(3.5rem,min(19vw,11dvh),6.5rem)] font-bold leading-[0.9] tracking-tight text-accent drop-shadow-[0_6px_0_rgb(0_0_0_/_0.45)]">
+      <h1 className="-rotate-3 font-display text-[clamp(3.5rem,min(22vw,13dvh),7.5rem)] font-bold leading-[0.9] tracking-tight text-accent drop-shadow-[0_6px_0_rgb(0_0_0_/_0.45)]">
         Backtalk
       </h1>
       <p
         aria-hidden="true"
-        className="-scale-x-100 -rotate-3 font-display text-[clamp(2rem,min(11vw,6.5dvh),3.75rem)] font-bold leading-none tracking-tight text-team-a/70"
+        className="-scale-x-100 -rotate-3 font-display text-[clamp(2rem,min(12vw,7dvh),4.25rem)] font-bold leading-none tracking-tight text-team-a/70"
       >
         Backtalk
       </p>

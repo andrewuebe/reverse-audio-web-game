@@ -56,7 +56,7 @@ export default function HomeScreen() {
         <div className="absolute bottom-24 left-1/4 size-48 rounded-full bg-secondary/20 blur-3xl" />
       </div>
 
-      <div className="relative my-auto flex w-full flex-col items-center gap-8 py-2 short:gap-5 short:py-0 tiny:gap-4">
+      <div className="relative my-auto flex w-full flex-col items-center gap-8 py-2 short:gap-5 short:py-0 tiny:gap-3">
         <Wordmark className="pt-6 short:pt-4 tiny:pt-3" />
         <div className="flex max-w-sm flex-col gap-3 short:gap-2">
           <p className="font-display text-title font-bold text-ink text-balance">
