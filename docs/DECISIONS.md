@@ -33,3 +33,33 @@ Product/tech calls made by the orchestrator where the PRD was ambiguous. Newest 
 | T7 | PWA: `app/manifest.ts`, static PNG icons, hand-written `public/sw.js` (no plugin), registered in production only. | Fewer moving parts than a PWA plugin with the current bundler. |
 | T8 | Unit tests with Vitest for pure logic (`src/game`, `src/audio/processing`). No E2E framework for MVP; QA is a scripted browser pass using `?fakemic=1`. | Scope. |
 | T9 | Visual direction: dark "party at night" theme, one loud accent, chunky rounded display type, colour-coded audio states (recording = red, playing = accent, idle = neutral). Defined once as design tokens in the foundation spec. | Consistency across agents. |
+
+## Chain format (2026-12-14)
+
+Made by the orchestrator after a two-round design review by a game designer, a staff engineer and a product manager (papers in `chain-mode/discussion/`). "Owner" marks what the product owner specified; the rest are our smallest-possible answers where the brief was silent.
+
+### Product
+
+| # | Decision | Why |
+|---|---|---|
+| P14 | **Two formats, Classic and Chain**, chosen with a toggle on Home and remembered. "How it works" shows the selected format's steps only. Classic keeps Quick play and its tap count; Chain's primary is "Start a chain" → Setup, with no Quick play. | Owner: instructions are no longer global. |
+| P15 | **Chain mechanic:** player 1 records; link 2 hears it reversed and copies; every later link hears the previous player's **raw** take and copies that. Nobody hears any take reversed before the reveal; there is no "Flip it" step. Own-take playback is forwards only, retakes unlimited. | Owner. |
+| P16 | **Reveal headline = the reversed original (the target) against the last link's raw take**, auto-played once after a "Gather round" tap. | Owner: "how close any one person was to sounding like the actually original phrase reversed", first and last first. |
+| P17 | **The original forwards is playable at the reveal**, with the phrase text if an idea was used. | Our addition: the room needs to learn the phrase. Open question for the owner. |
+| P18 | **No judging, scoring, badges or computed "closest" in Chain.** One line of copy invites the room to argue it out. | The designer's per-link verdicts would be a new gameplay element. |
+| P19 | **One-screen reveal:** headline pair, phrase row, "Play the whole chain", one row per link (row 1 = the target), then Share / Change players / Home. Only the list scrolls. | Owner asked for a very simple UX; stepping one link per screen costs taps at 8 players. |
+| P20 | **"Flip it back" (hearing takes reversed after the chain) is not in v1.** The buffers are stored, so it is cheap later. | Not in the brief. Open question for the owner. |
+| P21 | **3 to 8 players, default 4, named** (prefilled Player 1..N; list order = chain order). Two players is blocked with a pointer to Classic. No teams, no rounds. 3 listens per link (as P7). Player 1 keeps the idea button. | A chain of 2 has nothing to compare; reuse of Setup. |
+| P22 | **One chain per game.** Play again keeps the players and rotates the starter by one. | Fairness nicety, not a mechanic change. Open question for the owner. |
+| P23 | **Share = one WAV of the whole chain:** original forwards, reversed original, then each link raw. No per-link sharing. | Mirrors P11. Open question for the owner (whole chain vs first and last). |
+| P24 | **Secrecy is copy only:** pass screens tell the room to cover their ears, listen screens say to hold the phone to your ear. | The web cannot force earpiece routing. |
+| P25 | **Pass screens show a text counter ("Link 3 of 4"), not progress dots.** | Eight dots plus counter plus quit do not fit 360 px. |
+
+### Tech
+
+| # | Decision | Why |
+|---|---|---|
+| T10 | `GameSettings.format?: 'classic' \| 'chain'`, absent = classic. `Mode` stays `'solo' \| 'teams'` and is Classic-only. | A third `Mode` value would fall into the teams branches, which have no exhaustive checks. |
+| T11 | A chain of N players is N-1 `Turn`s ("hops") on the existing `record` / `passToImitator` / `imitate` phases, plus **one new phase `chainReveal`**. The only new rule is the pure selector `getListenSource`. The clip store is unchanged. | Smallest change; Classic reducer paths are untouched. |
+| T12 | Per-format persistence: the existing `lastSettings` key stays Classic-only; Chain gets `lastChainSettings` and `lastFormat` keys. No service-worker version bump. | Classic can never load Chain data. |
+| T13 | Regression gate: every existing test assertion passes unedited. The only permitted edit to existing test files is adding `chainReveal` to the two `Record<Phase, …>` fixture maps in `reducer.test.ts` (additive lines only). Classic share WAV stays byte-identical. | Adding a phase forces that type-level edit; a frozen `Phase` plus a second union would be worse. |

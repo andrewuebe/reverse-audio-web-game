@@ -23,3 +23,30 @@
 | 08 | [Integration + QA](specs/08-integration-qa.md) | 4 (alone) | all | done |
 
 The status column is maintained by the orchestrator session. All packages were completed on 2026-12-13; the orchestrator then re-ran typecheck, lint, tests and the production build, and played a full 2-player quick-play game through to the recap and "Play again" in a browser with `?fakemic=1` (no console errors).
+
+## Chain format work packages
+
+Planned on 2026-12-14; nothing is built yet. Requirements: [chain-mode/PRD.md](chain-mode/PRD.md). Copy and layout: [chain-mode/UX-SPEC.md](chain-mode/UX-SPEC.md). Engine contract: [ARCHITECTURE.md](ARCHITECTURE.md#chain-format). The spec files linked below are written when the build starts.
+
+| # | Spec | Phase | Depends on | Status |
+|---|---|---|---|---|
+| 10 | [Chain engine](specs/10-chain-engine.md) | 5 (parallel) | 03 | todo |
+| 11 | [Chain share clip](specs/11-chain-share.md) | 5 (parallel) | 02 | todo |
+| 12 | [Home + setup for formats](specs/12-chain-home-setup.md) | 6 (parallel) | 10 | todo |
+| 13 | [Chain turn screens](specs/13-chain-turn-screens.md) | 6 (parallel) | 10 | todo |
+| 14 | [Chain reveal](specs/14-chain-reveal.md) | 6 (parallel) | 10, 11 | todo |
+| 15 | [Chain integration + QA + docs](specs/15-chain-integration-qa.md) | 7 (alone) | all | todo |
+
+**File ownership**
+
+| # | Owns |
+|---|---|
+| 10 | `src/game/**` (types, constants, settings, turnPlan, reducer, selectors, scoring guard, clipStore helper, GameProvider persistence + analytics, index exports, tests); `src/screens/ChainRevealScreen.tsx` **placeholder only**; the `SCREENS` and `NEXT_ACTIONS` entries in `src/components/GameApp.tsx` (so `tsc` stays green once `Phase` grows) |
+| 11 | `src/audio/share.ts`, `src/audio/share.test.ts`, the `src/audio/index.ts` export line |
+| 12 | `src/screens/HomeScreen.tsx`, `src/screens/SetupScreen.tsx`, `src/components/onboarding/**` |
+| 13 | `src/screens/PassScreen.tsx`, `src/screens/RecordScreen.tsx`, `src/screens/ImitateScreen.tsx`, `src/components/turn/TurnHeader.tsx` |
+| 14 | `src/screens/ChainRevealScreen.tsx` (takes over from 10), `src/components/chain/**` |
+| 15 | `src/components/GameApp.tsx` (debug strip polish), `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/README.md`, QA report |
+
+10 and 11 share no files and run together. 12, 13 and 14 share no files and run together once 10 (and 11 for 14) is merged. 15 runs alone.
+
