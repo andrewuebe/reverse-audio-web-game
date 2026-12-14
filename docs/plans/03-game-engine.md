@@ -11,7 +11,7 @@ Spec: [../specs/03-game-engine.md](../specs/03-game-engine.md). Owns `src/game/*
 - [x] `clipStore.ts` (+ tests)
 - [x] `GameProvider.tsx`: context, hydration/persist of lastSettings, clip cleanup, track()
 - [x] `index.ts`: public exports
-- [ ] `GameApp.tsx`: provider + phase switch + dev-only debug strip
+- [x] `GameApp.tsx`: provider + phase switch + dev-only debug strip
 - [ ] Public API documented below; `## Notes` in spec
 
 ## Public API
