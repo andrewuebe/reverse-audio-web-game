@@ -20,7 +20,7 @@ export function recordingProblem(reason: UseRecorder['error']): string | null {
     case 'silent':
       return "Couldn't hear you, get closer";
     case 'error':
-      return 'Oops, that take got lost. Try again!';
+      return 'Oops, lost that take. Try again!';
     default:
       return null;
   }

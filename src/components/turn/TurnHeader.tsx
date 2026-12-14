@@ -42,7 +42,7 @@ export function TurnHeader({ who, className }: TurnHeaderProps) {
         type="button"
         onClick={() => setConfirmQuit(true)}
         aria-label="Quit game"
-        className="ml-auto flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lead text-muted active:bg-surface-2"
+        className="ml-auto -mr-2 flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lead text-muted active:bg-surface-2 short:size-11"
       >
         ✕
       </button>

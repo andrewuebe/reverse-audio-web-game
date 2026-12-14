@@ -2,20 +2,24 @@
 
 import type { ReactNode } from 'react';
 import { PlayButton, Waveform } from '@/components/audio';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, cx } from '@/components/ui';
 
 export interface TakeCardProps {
   buffer: AudioBuffer;
   durationSec: number;
   title: ReactNode;
+  className?: string;
 }
 
-/** "Got it!" card shown after a good take. */
-export function TakeCard({ buffer, durationSec, title }: TakeCardProps) {
+/** "Got it!" card shown after a good take; replaces the record stage in the body. */
+export function TakeCard({ buffer, durationSec, title, className }: TakeCardProps) {
   return (
-    <Card tone="raised" className="flex flex-col items-center gap-3 motion-safe:animate-pop-in">
+    <Card
+      tone="raised"
+      className={cx('flex flex-col items-center gap-3 short:gap-2 motion-safe:animate-pop-in', className)}
+    >
       <p className="font-display text-title font-bold">{title}</p>
-      <Waveform buffer={buffer} tone="accent" progress={1} className="w-full" />
+      <Waveform buffer={buffer} tone="play" progress={1} className="w-full" />
       <p className="text-body text-muted tabular-nums">{durationSec.toFixed(1)} seconds</p>
     </Card>
   );
@@ -29,13 +33,17 @@ export interface TakeActionsProps {
   onConfirm: () => void;
 }
 
-/** Thumb-zone actions after a good take: play back, retake, confirm (primary, last = lowest). */
+/**
+ * Thumb-zone actions after a good take: play back + retake (secondary row), then the
+ * confirm button (the screen's only accent, lowest). Row buttons use the compact type
+ * size so labels never wrap in a 154px column, but keep the 56px tap height.
+ */
 export function TakeActions({ buffer, playLabel, confirmLabel, onRetake, onConfirm }: TakeActionsProps) {
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
-        <PlayButton buffer={buffer} label={playLabel} playingLabel="Playing…" block />
-        <Button variant="secondary" block onClick={onRetake} icon={<span>↺</span>}>
+      <div className="grid grid-cols-2 gap-3 short:gap-2">
+        <PlayButton buffer={buffer} label={playLabel} playingLabel="Playing…" size="md" block className="min-h-14!" />
+        <Button variant="secondary" size="md" block onClick={onRetake} icon={<span>↺</span>} className="min-h-14!">
           Retake
         </Button>
       </div>
