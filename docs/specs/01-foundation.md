@@ -21,3 +21,32 @@ A committed, building Next.js app with the design system, placeholder screens an
 
 ## Out of scope
 Game logic, audio, PWA manifest/service worker, real screens.
+
+## Notes
+
+**Built (spec 01, done).** Next.js **16.5.1** (App Router, Turbopack, React 19.3), Tailwind CSS **4.3.3** (CSS-first config in `src/app/globals.css`, no `tailwind.config`), TypeScript strict, ESLint 10 (flat config), Vitest 5.1 (node env, `@/` alias, picks up `src/**/*.test.ts(x)`). Scaffold ships `AGENTS.md`: Next 16 differs from training data, read `node_modules/next/dist/docs/` before version-specific code. `next.config.ts` is the scaffold default (`cacheComponents: true`, `partialPrefetching: true`, Tailwind turbopack loader); `/` prerenders as static.
+
+**Scripts:** `dev`, `dev:https` (`next dev --experimental-https`), `build`, `start`, `lint` (`eslint`), `typecheck` (`next typegen && tsc --noEmit`, so `LayoutProps` types exist on a fresh clone), `test` (`vitest run`).
+
+**Design tokens** (use the Tailwind utilities, never hex):
+- Colours (`bg-*`, `text-*`, `border-*`): `bg` (page), `surface`, `surface-2` (raised/inputs), `line` (borders), `ink` (primary text), `muted` (secondary text), `accent` + `accent-ink` (text on accent), `rec` + `rec-ink` (recording red), `play` + `play-ink` (playing = accent), `success` (correct), `warn` (close), `danger` (miss/destructive), `on-color` (dark text on success/warn/danger/team/avatar fills), `team-a`, `team-b`, `avatar-1`…`avatar-8`.
+- Type: `text-body` 18px (default body size), `text-lead` 22px, `text-title` 40px, `text-hero` 60px, `text-mega` 96px. Fonts: `font-display` (Fredoka, chunky rounded; headings/buttons), `font-sans` (Nunito, default body). Self-hosted via `next/font/google` (downloaded at build time; build needs network).
+- Radii: `rounded-button`, `rounded-card`, `rounded-sheet` (+ Tailwind defaults). Shadows: `shadow-pop`, `shadow-pop-sm` (chunky press). Animations: `animate-pulse-ring` (uses `currentColor`, e.g. `text-rec animate-pulse-ring` on a record button), `animate-pop-in`, `animate-sheet-up`. Use `motion-safe:` for decorative motion; a global `prefers-reduced-motion` rule also neuters animations.
+- Utilities: `pt-safe`, `pb-safe`, `px-safe` (safe-area insets with sensible minimums). `html/body` are `100dvh`, `overflow: hidden`, `overscroll-behavior: none`, `touch-action: manipulation`; buttons/labels are `user-select: none`; global `:focus-visible` accent outline.
+- `viewport` (layout.tsx): device-width, `initialScale 1`, `maximumScale 1`, `userScalable false`, `viewportFit 'cover'`, `colorScheme 'dark'`, `themeColor '#140c2b'` (= `bg`). Spec 04 can add `manifest`/icons metadata in layout.
+
+**UI primitives** — `import { … } from '@/components/ui'` (all client components):
+- `Screen { top?, actions?, children, center?, className?, bodyClassName? }` — `h-dvh` column; `top` = header row; body scrolls; `actions` = sticky bottom thumb zone (flex column, gap-3). Handles safe areas. Every screen should be wrapped in it.
+- `Button` (all `<button>` props) `+ { variant?: 'primary'|'secondary'|'ghost'|'danger', size?: 'lg'|'xl', block?, icon? }` — lg = 56px min height, xl = 72px hero; `type="button"` by default.
+- `BigTitle { children, as?: 'h1'|'h2'|'h3', size?: 'title'|'hero'|'mega', kicker?, className? }`.
+- `Card` (div props) `+ { tone?: 'default'|'raised'|'accent'|'rec'|'play' }`.
+- `Pill` / `Badge` (span props) `+ { tone?: 'neutral'|'accent'|'rec'|'play'|'success'|'warn'|'danger'|'teamA'|'teamB' }`.
+- `Stepper { value, onChange, label, min?, max?, step?, hideLabel?, format?, className? }` — clamps; buttons labelled "Decrease/Increase {label}".
+- `TextField` (input props) `+ { label, hideLabel?, hint?, error? }`.
+- `Sheet { open, onClose, title, children?, actions?, hideClose?, className? }` — bottom sheet on native `<dialog>` (Escape, backdrop tap, focus trap).
+- `Avatar { name, size?: 'sm'|'md'|'lg', className? }`; pure helpers `avatarColor(name)`, `avatarColorIndex`, `avatarInitial`, `AVATAR_COLORS` (unit-tested).
+- `cx(...classes)` class joiner.
+
+**Contracts/shell:** `src/game/types.ts` is verbatim from ARCHITECTURE.md. `src/lib/track.ts` → `track(event, props?)` (console.debug in dev only; tested). `src/app/page.tsx` renders `<GameApp />`; `src/components/GameApp.tsx` exports `GameApp` (named + default) and currently shows a design-system showcase with tappable previews of the placeholders — spec 03 replaces it wholesale. Placeholders `src/screens/{Home,Setup,MicPrimer,Pass,Record,Imitate,Reveal,TurnResult,Recap}Screen.tsx` are default-exported, prop-less client components; owning specs may change their props.
+
+**Deviations / gaps:** removed the scaffold's `public/*.svg` (unused; spec 04 owns `public/`). Kept scaffold `src/app/favicon.ico` until spec 04 adds icons. `@types/node` bumped to 24 (Vitest 5 peer). No `.gitattributes` (Git warns LF→CRLF on Windows; harmless). Vitest has no jsdom/RTL — add only if a later spec needs component tests.
