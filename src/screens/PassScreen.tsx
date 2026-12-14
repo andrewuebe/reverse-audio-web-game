@@ -42,7 +42,12 @@ export default function PassScreen() {
       >
         <p className="rounded-full bg-on-color px-4 py-1.5 font-display text-lead font-semibold text-ink">{role}</p>
         <Avatar name={target} size="lg" className="ring-8 ring-on-color" />
-        <h1 className="font-display text-hero font-bold tracking-tight text-balance">
+        <h1
+          className={cx(
+            'font-display font-bold tracking-tight text-balance [overflow-wrap:anywhere]',
+            target.length > 9 ? 'text-title' : 'text-hero',
+          )}
+        >
           Pass the phone to <span className="underline decoration-8 underline-offset-8">{target}</span>
         </h1>
         <p className="text-lead font-semibold opacity-80">
