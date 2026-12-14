@@ -26,3 +26,15 @@ Everything that touches sound, behind one small API (`src/audio/index.ts`), plus
 - No audio API is touched at import time (SSR-safe); everything lazy.
 - `?fakemic=1` yields a recordable stream with a moving level, no permission prompt.
 - Write the final public API (signatures + a 20-line usage example for a screen) to `docs/plans/02-audio-engine.md` so screen agents can code against it without reading your source.
+
+## Notes
+
+**Built (spec 02, done).** Engine in `src/audio/` (`context`, `processing`, `buffers`, `mic`, `recorder`, `player`, `share`, `hooks`, barrel `index.ts`); widgets in `src/components/audio/` (`HoldToRecordButton`, `LevelMeter`, `PlayButton`, `ListenPips`, `Waveform`). **Full public API + usage example: [plans/02-audio-engine.md](../plans/02-audio-engine.md).** 41 Vitest tests (DSP, WAV header, concat lengths, trim, involution, mime pick, error mapping, share clip, SSR-safe barrel import). Verified in a real browser with `?fakemic=1` via a throwaway Vite harness outside the repo (no `next dev`): hold → level moves (0.6–0.85), 1.6 s take processed, reversed clip plays (first progress in ~3 ms), auto-stop at limit, quick tap → `too-short`, Space-hold works.
+
+**Deviations / additions:**
+- Extra failure reason `'mic-lost'` (track ended mid-take) in `RecordingResult`; `isMicFailure(reason)` helper tells screens when to dispatch `MIC_LOST`.
+- `micMode`: `on-demand` on iOS (mic opened on press, released after each take, so review/listen playback is not routed to the earpiece), `warm` elsewhere (opened on mount, kept until unmount, per T5). Overridable per hook.
+- Too-short = held < 0.4 s, or < 0.25 s left after trimming (incl. 80 ms padding each side). Silent = no 20 ms window above RMS 0.012.
+- Extras: `playSequence` (Play all), `usePlayback().toggle`, `PlayButton autoPlay`, `slugify`, `reverseBuffer`/`bufferFromSamples`.
+
+**Known gaps / risks:** not tested on real iOS/Android devices (MediaRecorder mp4 decode, audioSession routing, share sheet with WAV); thresholds tuned on synthetic signals; no component tests (no jsdom, per spec 01).
