@@ -16,3 +16,11 @@ Make the pieces built by specs 01–07 work together as a shippable MVP, and che
 
 ## Acceptance
 All four commands green; the full flow completes with no console errors; `docs/QA-REPORT.md` committed.
+
+## Notes
+
+**Done.** Results, method and PRD audit: [../QA-REPORT.md](../QA-REPORT.md). Checklist: [../plans/08-integration-qa.md](../plans/08-integration-qa.md).
+
+- All four commands green (148 tests); `/` static.
+- Fixed: PlayButton autoplay/StrictMode + `onPlayStart` timing (new `PlaybackHandle.started`), Screen body flex-shrink (recap banner squashed), verdict button glyph contrast, Sheet text alignment, title wrapping, tie ranks + team dots on turn result, `/sw.js` no-cache header, vibrate-before-activation console errors, `mic_permission` event, README encoding.
+- Walkthrough was in desktop Chromium at 390×844 with `?fakemic=1`; the hold gesture used synthetic pointer events and mic states were forced by stubbing. Real devices untested (see QA report).

@@ -7,7 +7,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Stack, file ownership, phase machine, game + audio contracts, working agreement for agents |
 | [specs/](specs/) | One spec per work package (what to build, acceptance criteria, and a `Notes` section written by the agent that built it) |
 | [plans/](plans/) | Implementation plans / API notes written by agents while working |
-| QA-REPORT.md | PRD audit written by the integration pass (spec 08) |
+| [QA-REPORT.md](QA-REPORT.md) | PRD audit written by the integration pass (spec 08) |
 
 ## Work packages
 
