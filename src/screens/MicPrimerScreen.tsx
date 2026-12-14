@@ -67,7 +67,7 @@ export default function MicPrimerScreen() {
             'flex shrink-0 items-center justify-center rounded-full shadow-pop motion-safe:animate-pop-in',
             failed
               ? 'size-24 bg-surface-2 text-warn short:size-18'
-              : 'size-32 bg-rec text-rec motion-safe:animate-pulse-ring short:size-22',
+              : 'size-32 border-2 border-stage-line bg-stage text-secondary motion-safe:animate-pulse-ring short:size-22',
           )}
         >
           <span className={cx('leading-none', failed ? 'text-[3rem] short:text-[2.5rem]' : 'text-[4rem] short:text-[2.75rem]')}>
