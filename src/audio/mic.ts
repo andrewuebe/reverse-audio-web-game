@@ -135,11 +135,11 @@ export function createFakeMicStream(): MicStream {
 
   // Amplitude wobble (~4 "syllables"/s) around a speech-ish level.
   const amp = ctx.createGain();
-  amp.gain.value = 0.35;
+  amp.gain.value = 0.15;
   const ampLfo = ctx.createOscillator();
   ampLfo.frequency.value = 4;
   const ampDepth = ctx.createGain();
-  ampDepth.gain.value = 0.25;
+  ampDepth.gain.value = 0.13;
   ampLfo.connect(ampDepth).connect(amp.gain);
 
   const dest = ctx.createMediaStreamDestination();
