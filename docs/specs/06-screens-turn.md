@@ -35,3 +35,16 @@ Verdict splash (colour + emoji + points awarded to whom), current standings (`ge
 - Each audio state (ready, recording, processing, playing, no listens left) is distinguishable without sound.
 - Prompt text and the forward original are never visible/audible on Pass or Imitate.
 - Types and lint clean for your files.
+
+## Notes
+
+**Built (spec 06).** Plan: [../plans/06-screens-turn.md](../plans/06-screens-turn.md).
+
+- `src/components/turn/` (barrel `@/components/turn`): `TurnHeader { who? }` (turn x/y pill, team pill in teams mode, avatar + name, ✕ → confirm `Sheet` → `QUIT`); `useTurnRecorder()` → `{ rec, take, problem }` (wraps `useRecorder({ maxSeconds: 5 })`, dispatches `MIC_LOST` only when `isMicFailure(rec.error)`, maps `too-short` / `silent` / `error` to friendly copy; retry in place); `useStopPlaybackOnUnmount()`; `RecordStage { rec, problem?, hint?, disabled?, lockedHint? }` (status pill: Mic ready / warming up / ● Recording (rec) / Processing (accent) / Locked / Try again, + `LevelMeter` + `HoldToRecordButton`); `TakeCard` / `TakeActions` (waveform card; Play back + Retake + primary confirm); `Confetti` (CSS-only, inline `@keyframes`, `motion-reduce:hidden`).
+- **PassScreen**: body is a big card in the target's avatar colour (distinct per person, visible from afar) + role label (🤫 Secret recorder / 🦜 Copycat time). `unlockAudio()` then `PASS_CONFIRMED`.
+- **RecordScreen**: idea card (`getRandomPhrase` excluding the last 20 shown; Another / Clear → `SET_PROMPT`); hold button lives in the thumb zone; review → `setClip(original, reversed)` then `ORIGINAL_RECORDED`.
+- **ImitateScreen**: xl Listen button + pips; `LISTEN_USED` on each play start; stop stays tappable while the last listen plays; mic locked until ≥1 listen. If the reversed clip is missing (dev skip) the mic unlocks with "just wing it". Prompt is never rendered.
+- **RevealScreen**: step pills (Listen → Guess → Judge). Step 1 auto-plays `imitationReversed` and advances on natural end (skip button); starts at step 2 if the clip is missing. "Reveal the original" plays `original` and moves to judge: prompt card (or fallback copy), 2×2 replay grid for all four clips, three tall colour-coded verdict buttons → `JUDGE`.
+- **TurnResultScreen**: verdict splash (success/warn/danger fill, emoji, "+N for name" from `getTurnPoints`), standings from `getScores` with this turn's earners ringed, primary "Next: pass to {name}" / "See the highlights 🎬" → `NEXT_TURN`; confetti on correct.
+
+**Deviations / workarounds.** `PlayButton autoPlay` is guarded by a ref, so under React StrictMode (dev) the simulated unmount stops it and it never replays; RevealScreen uses its own `AutoPlayer` (usePlayback + effect: play → stop → play) instead. Audio icons aren't exported from `@/components/audio`, so turn UI uses emoji. Not browser-verified (no `next dev` while agents run parallel): tsc + eslint clean for owned files; QA pass with `?fakemic=1` still needed.
