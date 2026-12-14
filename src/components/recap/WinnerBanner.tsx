@@ -49,7 +49,7 @@ export function WinnerBanner({ winners, className }: WinnerBannerProps) {
       aria-live="polite"
       className={cx(
         'relative overflow-hidden rounded-card border-2 border-stage-line bg-stage px-5 py-5 text-center text-ink shadow-pop short:px-4 short:py-4',
-        'motion-safe:animate-pop-in',
+        'motion-safe:animate-[pop-in_220ms_ease-out_both]',
         className,
       )}
     >

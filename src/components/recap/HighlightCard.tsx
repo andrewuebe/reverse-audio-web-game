@@ -10,6 +10,14 @@ import { ShareIcon, StarIcon } from './icons';
 import { CLIP_LABELS, shareFeedback, shareMetaFor, verdictBadge, type Highlight } from './recap';
 import type { Reel, ReelClip } from './useReel';
 
+// Short chip labels (same as Reveal's replay grid) so none clips in a 138px chip; aria uses CLIP_LABELS.
+const CHIP_LABELS: Record<ClipKind, string> = {
+  original: 'Original',
+  reversed: 'Backwards',
+  imitation: 'Copy',
+  imitationReversed: 'Flipped',
+};
+
 export interface HighlightCardProps {
   highlight: Highlight;
   clips: Partial<Record<ClipKind, AudioBuffer>>;
@@ -81,7 +89,7 @@ export function HighlightCard({
     <article
       aria-label={`${recorderName} to ${imitatorName}${featured ? ', clip of the game' : ''}`}
       className={cx(
-        'flex flex-col gap-4 rounded-card p-5 short:gap-3 short:p-4',
+        'flex flex-col gap-3 rounded-card p-5 short:p-4',
         featured ? 'border-2 border-stage-line bg-stage shadow-pop' : 'border-2 border-line bg-surface',
       )}
     >
@@ -92,7 +100,7 @@ export function HighlightCard({
         </div>
       )}
 
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
           <Avatar name={recorderName} size="sm" />
           <span aria-hidden="true" className="font-display text-title font-bold leading-none text-muted">
@@ -123,57 +131,61 @@ export function HighlightCard({
                   aria-label={on ? `Stop: ${CLIP_LABELS[clip.kind]}` : `Play: ${CLIP_LABELS[clip.kind]}`}
                   onClick={() => (on ? reel.stop() : reel.playClip(turn.index, clip))}
                   className={cx(
-                    'flex min-h-14 items-center gap-2 rounded-button px-3 text-left font-display text-body font-semibold leading-tight',
+                    'flex min-h-14 min-w-0 items-center gap-1.5 rounded-button px-2.5 text-left font-display text-body font-semibold leading-tight',
                     'transition-[transform,background-color] duration-100 active:translate-y-0.5',
                     on
-                      ? 'bg-play text-play-ink ring-4 ring-play/40 motion-safe:animate-pop-in'
+                      ? 'border-2 border-play bg-play text-play-ink motion-safe:animate-[pop-in_220ms_ease-out_both]'
                       : 'border-2 border-line bg-bg text-ink',
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cx(
-                      'inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm',
+                      'inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                       on ? 'bg-play-ink text-play' : 'bg-surface-2 text-muted',
                     )}
                   >
-                    {on ? <StopIcon className="size-4" /> : i + 1}
+                    {on ? <StopIcon className="size-3" /> : i + 1}
                   </span>
-                  <span className="min-w-0">{CLIP_LABELS[clip.kind]}</span>
+                  <span className="min-w-0 truncate">{CHIP_LABELS[clip.kind]}</span>
                 </button>
               );
             })}
           </div>
 
-          {items.length > 1 && (
-            <Button
-              variant="secondary"
-              block
-              aria-pressed={playingAll}
-              icon={playingAll ? <StopIcon className="size-6" /> : <PlayIcon className="size-6" />}
-              onClick={() => (playingAll ? reel.stop() : reel.playAll(turn.index, items))}
-              className={cx(playingAll && 'border-play! bg-play! text-play-ink!')}
-            >
-              {playingAll ? 'Stop' : 'Play all'}
-            </Button>
-          )}
-
-          <div className="flex flex-col gap-2">
-            {/* Secondary: "Play again" in the sticky footer is the recap's one accent action. */}
-            <Button
-              variant="secondary"
-              block
-              disabled={sharing}
-              onClick={onShare}
-              icon={<ShareIcon className="size-6" />}
-            >
-              {sharing ? 'Sharing…' : 'Share this clip'}
-            </Button>
-            <p aria-live="polite" className="min-h-0 text-center font-display text-body font-semibold">
+          <div className="flex flex-col">
+            <div className={cx('grid gap-2', items.length > 1 && 'grid-cols-2')}>
+              {items.length > 1 && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  aria-pressed={playingAll}
+                  aria-label={playingAll ? 'Stop playing all clips' : 'Play all clips'}
+                  icon={playingAll ? <StopIcon className="size-5" /> : <PlayIcon className="size-5" />}
+                  onClick={() => (playingAll ? reel.stop() : reel.playAll(turn.index, items))}
+                  className={cx('min-h-14! px-3!', playingAll && 'border-play! bg-play! text-play-ink!')}
+                >
+                  {playingAll ? 'Stop' : 'Play all'}
+                </Button>
+              )}
+              {/* Secondary: "Play again" in the sticky footer is the recap's one accent action. */}
+              <Button
+                variant="secondary"
+                size="md"
+                disabled={sharing}
+                onClick={onShare}
+                aria-label={sharing ? 'Sharing clip' : 'Share this clip'}
+                icon={<ShareIcon className="size-5" />}
+                className="min-h-14! px-3!"
+              >
+                {sharing ? 'Sharing…' : 'Share'}
+              </Button>
+            </div>
+            <p aria-live="polite" className="mt-2 text-center font-display text-body font-semibold empty:mt-0">
               {feedback && <span className={feedback.tone === 'success' ? 'text-success' : 'text-danger'}>{feedback.text}</span>}
             </p>
             {privacyNote && (
-              <p className="text-center text-body text-muted">Clips stay on this phone unless you share them.</p>
+              <p className="mt-2 text-center text-body text-muted">Clips stay on this phone unless you share them.</p>
             )}
           </div>
         </>
