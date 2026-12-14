@@ -25,6 +25,11 @@ export interface PlaybackHandle {
   isPlaying(): boolean;
   /** Resolves with the end reason. */
   readonly finished: Promise<PlaybackEndReason>;
+  /**
+   * Resolves true once audio is actually running for this clip (context resumed while the
+   * clip is still playing), false if it was stopped/replaced first. Always async.
+   */
+  readonly started: Promise<boolean>;
 }
 
 let current: { handle: PlaybackHandle; end: (reason: PlaybackEndReason) => void } | null = null;
@@ -40,7 +45,6 @@ export function playBuffer(buffer: AudioBuffer, opts: PlayOptions = {}): Playbac
     return null;
   }
   setAudioSessionType('playback');
-  void resumeAudio();
 
   const src = ctx.createBufferSource();
   src.buffer = buffer;
@@ -74,17 +78,31 @@ export function playBuffer(buffer: AudioBuffer, opts: PlayOptions = {}): Playbac
     resolveFinished(reason);
   };
 
+  // resumeAudio() is kicked off synchronously here (still inside the tap's call stack).
+  const started = (async () => {
+    await resumeAudio();
+    return playing && (ctx.state as string) === 'running';
+  })();
+
   const handle: PlaybackHandle = {
     id,
     duration,
     stop: () => end('stopped'),
     isPlaying: () => playing,
     finished,
+    started,
   };
 
   src.onended = () => end('ended');
   startTime = ctx.currentTime;
-  src.start(0);
+  try {
+    src.start(0);
+  } catch {
+    playing = false;
+    src.disconnect();
+    gain.disconnect();
+    return null;
+  }
   current = { handle, end };
 
   if (opts.onProgress && typeof requestAnimationFrame !== 'undefined') {

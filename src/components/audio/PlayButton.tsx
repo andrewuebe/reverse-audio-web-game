@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { usePlayback, type PlaybackEndReason } from '@/audio';
 import { Button, cx } from '@/components/ui';
 import { PlayIcon, StopIcon } from './icons';
@@ -13,7 +13,7 @@ export interface PlayButtonProps {
   /** Label while playing (default "Playing…"). Tapping while playing stops. */
   playingLabel?: string;
   disabled?: boolean;
-  /** Fired each time playback starts from a tap (or autoPlay), before audio begins. */
+  /** Fired each time playback (tap or autoPlay) has actually started; never for a failed or instantly-stopped play. */
   onPlayStart?: () => void;
   /** Fired when this clip stops: `ended` (finished) or `stopped` (tap/other clip/unmount). */
   onEnded?: (reason: PlaybackEndReason) => void;
@@ -46,22 +46,38 @@ export function PlayButton({
     cbs.current = { onPlayStart, onEnded };
   }, [onPlayStart, onEnded]);
 
-  const autoPlayed = useRef(false);
+  const start = useCallback(
+    (buf: AudioBuffer) => {
+      const handle = play(buf, { id: 'play-button', onEnded: (r) => cbs.current.onEnded?.(r) });
+      // Only report a start once audio is really running (a failed play must not cost a listen).
+      void handle?.started.then((ok) => {
+        if (ok) cbs.current.onPlayStart?.();
+      });
+    },
+    [play],
+  );
+
+  // Autoplay once per buffer. The ref is cleared on unmount so StrictMode's simulated
+  // unmount/remount (which stops playback) plays again instead of staying silent.
+  const autoPlayedFor = useRef<AudioBuffer | null>(null);
+  useEffect(
+    () => () => {
+      autoPlayedFor.current = null;
+    },
+    [],
+  );
   useEffect(() => {
-    if (!autoPlay || autoPlayed.current || !buffer) return;
-    autoPlayed.current = true;
-    cbs.current.onPlayStart?.();
-    play(buffer, { id: 'play-button', onEnded: (r) => cbs.current.onEnded?.(r) });
-  }, [autoPlay, buffer, play]);
+    if (!autoPlay || !buffer || autoPlayedFor.current === buffer) return;
+    autoPlayedFor.current = buffer;
+    start(buffer);
+  }, [autoPlay, buffer, start]);
 
   const onClick = () => {
     if (isPlaying) {
       stop();
       return;
     }
-    if (!buffer) return;
-    cbs.current.onPlayStart?.();
-    play(buffer, { id: 'play-button', onEnded: (r) => cbs.current.onEnded?.(r) });
+    if (buffer) start(buffer);
   };
 
   return (

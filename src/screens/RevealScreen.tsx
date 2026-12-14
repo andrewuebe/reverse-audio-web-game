@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { usePlayback, type PlaybackEndReason } from '@/audio';
+import { useState } from 'react';
+import { usePlayback } from '@/audio';
 import { PlayButton } from '@/components/audio';
 import { getCurrentTurn, getTurnClips, getTurnPeople, useGame, type Verdict } from '@/game';
 import { BigTitle, Button, Card, Pill, Screen, cx } from '@/components/ui';
@@ -36,56 +36,6 @@ function StepDots({ step }: { step: Step }) {
 }
 
 /**
- * Plays `buffer` on mount and calls `onFinished` when it ends naturally.
- * (PlayButton's `autoPlay` is once-per-ref, so StrictMode's dev remount would leave it
- * silent; this effect plays → stops → plays instead.)
- */
-function AutoPlayer({ buffer, onFinished }: { buffer?: AudioBuffer; onFinished: () => void }) {
-  const { play, toggle, isPlaying, progress } = usePlayback();
-  const done = useRef(onFinished);
-  useEffect(() => {
-    done.current = onFinished;
-  }, [onFinished]);
-
-  const opts = useMemo(
-    () => ({
-      id: 'flipped',
-      onEnded: (r: PlaybackEndReason) => {
-        if (r === 'ended') done.current();
-      },
-    }),
-    [],
-  );
-
-  useEffect(() => {
-    if (!buffer) return;
-    const h = play(buffer, opts);
-    return () => h?.stop();
-  }, [buffer, play, opts]);
-
-  return (
-    <Button
-      size="xl"
-      block
-      disabled={!buffer}
-      onClick={() => toggle(buffer, opts)}
-      aria-label={isPlaying ? 'Stop' : 'Play again'}
-      icon={<span>{isPlaying ? '⏹' : '▶'}</span>}
-      className={cx('relative overflow-hidden', isPlaying && 'ring-4 ring-ink')}
-    >
-      <span className="relative">{isPlaying ? 'Playing…' : 'Play again'}</span>
-      {isPlaying && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-2 origin-left bg-play-ink/35"
-          style={{ transform: `scaleX(${progress})` }}
-        />
-      )}
-    </Button>
-  );
-}
-
-/**
  * Everyone watches (P6): flipped imitation auto-plays → B guesses aloud → reveal the
  * original → A judges. All four clips stay replayable on the judge step.
  */
@@ -116,7 +66,18 @@ export default function RevealScreen() {
       <>
         <BigTitle size="hero">Here’s {b} flipped back…</BigTitle>
         <p className="text-lead text-muted">Everyone listen closely 👂</p>
-        <AutoPlayer buffer={clips.imitationReversed} onFinished={() => setStep(2)} />
+        <PlayButton
+          buffer={clips.imitationReversed}
+          label="Play again"
+          playingLabel="Playing…"
+          variant="primary"
+          size="xl"
+          block
+          autoPlay
+          onEnded={(r) => {
+            if (r === 'ended') setStep(2);
+          }}
+        />
       </>
     );
     actions = (
