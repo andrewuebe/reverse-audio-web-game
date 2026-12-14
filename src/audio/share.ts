@@ -27,20 +27,45 @@ export interface ShareMeta {
 
 export type ShareResult = 'shared' | 'downloaded' | 'cancelled' | 'failed';
 
+export interface ShareClipOptions {
+  /** Silence between parts, seconds (default 0.5). */
+  gapSec?: number;
+  /** Soft blip in each gap (default true). */
+  blip?: boolean;
+}
+
 const ORDER: (keyof ShareClipParts)[] = ['original', 'reversed', 'imitation', 'imitationReversed'];
 
 /**
- * Concatenate the present parts in order with 0.5 s gaps (a soft blip in each gap) into a
- * 16-bit mono WAV Blob. Synchronous and DOM-free apart from `Blob`. Throws if no part is given.
+ * Concatenate the present (non-null, non-empty) parts in the given order with 0.5 s gaps
+ * (a soft blip in each gap) into a 16-bit mono WAV Blob at the first present part's sample
+ * rate; other rates are resampled linearly. Synchronous and DOM-free apart from `Blob`.
+ * Throws if no part is present. Used for the Chain share clip (R14).
  */
-export function buildShareClip(parts: ShareClipParts, opts: { gapSec?: number; blip?: boolean } = {}): Blob {
+export function buildSequenceClip(
+  parts: ReadonlyArray<AudioBufferLike | null | undefined>,
+  opts: ShareClipOptions = {},
+): Blob {
   const { gapSec = 0.5, blip = true } = opts;
-  const present = ORDER.map((k) => parts[k]).filter((b): b is AudioBufferLike => !!b && b.length > 0);
+  const present = parts.filter((b): b is AudioBufferLike => !!b && b.length > 0);
   if (present.length === 0) throw new Error('buildShareClip: no clips');
   const rate = present[0].sampleRate;
   const mono = present.map((b) => resampleLinear(samplesFromBuffer(b), b.sampleRate, rate));
   const joined = concatWithGaps(mono, gapSec * rate, blip ? makeBlip(rate) : undefined);
   return new Blob([encodeWav(joined, rate)], { type: 'audio/wav' });
+}
+
+/**
+ * Classic share clip: original → reversed → imitation → reversed imitation, via
+ * `buildSequenceClip`. Throws if no part is given.
+ */
+export function buildShareClip(parts: ShareClipParts, opts: ShareClipOptions = {}): Blob {
+  return buildSequenceClip(ORDER.map((k) => parts[k]), opts);
+}
+
+/** Pure: Chain share filename, `backtalk-chain-{starter}-{last}.wav` (slugified). */
+export function chainShareFilename(starterName: string | null | undefined, lastName: string | null | undefined): string {
+  return `backtalk-chain-${slugify(starterName ?? '', 'starter')}-${slugify(lastName ?? '', 'last')}.wav`;
 }
 
 /** Pure: lowercase ASCII slug for filenames ("Zoë & Bob!" → "zoe-bob"). */

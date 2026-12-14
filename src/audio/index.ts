@@ -51,9 +51,12 @@ export {
   type AudioBufferLike,
 } from './processing';
 export {
+  buildSequenceClip,
   buildShareClip,
+  chainShareFilename,
   shareClip,
   slugify,
+  type ShareClipOptions,
   type ShareClipParts,
   type ShareMeta,
   type ShareResult,
