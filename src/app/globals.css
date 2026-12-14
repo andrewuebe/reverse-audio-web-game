@@ -1,10 +1,20 @@
 @import "tailwindcss";
 
 /*
- * Backtalk design tokens (T9): dark "party at night", one loud accent,
- * colour-coded audio states. Use the generated utilities (bg-surface,
- * text-ink, bg-rec, text-title, rounded-card, ...) — never raw hex in screens.
+ * Backtalk design tokens (T9, revised by spec 09): dark "party at night".
+ * Colour roles (see docs/specs/09-design-pass.md):
+ *   accent    = the thing to tap next (primary action fill); tiny highlights only otherwise
+ *   secondary = lilac: selection, active step, "playing", informational highlights
+ *   stage     = deep violet spotlight surface for big moments (pass cover, reveal, winner)
+ *   rec / success / warn / danger = meaning only; large areas use tints, not fills
+ * Use the generated utilities (bg-surface, text-ink, bg-rec, text-title,
+ * rounded-card, ...) — never raw hex in screens.
  */
+
+/* Short-viewport variants: iPhone Safari with toolbars is ~390x660, small Androids ~360x600. */
+@custom-variant short (@media (max-height: 700px));
+@custom-variant tiny (@media (max-height: 620px));
+
 @theme {
   /* Surfaces & text */
   --color-bg: #140c2b; /* page background */
@@ -14,14 +24,22 @@
   --color-ink: #fff8ec; /* primary text */
   --color-muted: #b9abdb; /* secondary text */
 
-  /* The one loud accent + text colour to put on it */
-  --color-accent: #c8ff3d;
+  /* Accent = primary action. Rationed: one accent fill per screen (the primary button). */
+  --color-accent: #b4ea4a;
   --color-accent-ink: #140c2b;
 
-  /* Audio states: recording = red, playing = accent, idle = neutral (surface/muted) */
+  /* Secondary = lilac. Selection, active step, playback, informational highlights. */
+  --color-secondary: #b9a5ff;
+  --color-secondary-ink: #140c2b;
+
+  /* Stage = spotlight surface for big moments (ink / muted / secondary text all pass AA on it). */
+  --color-stage: #3d2794;
+  --color-stage-line: #5b43c4; /* border / inner ring on stage surfaces */
+
+  /* Audio states: recording = red, playing = secondary lilac, idle = neutral (surface/muted) */
   --color-rec: #ff4d5e;
   --color-rec-ink: #ffffff;
-  --color-play: #c8ff3d;
+  --color-play: #b9a5ff;
   --color-play-ink: #140c2b;
 
   /* Verdicts */
@@ -41,7 +59,7 @@
   --color-avatar-4: #3ddc84;
   --color-avatar-5: #a98bff;
   --color-avatar-6: #ff8a4d;
-  --color-avatar-7: #c8ff3d;
+  --color-avatar-7: #f4e04d; /* was the accent lime: avatars must never read as an action */
   --color-avatar-8: #ff5d7a;
 
   /* Radii */
@@ -49,16 +67,22 @@
   --radius-card: 1.75rem;
   --radius-sheet: 2rem;
 
-  /* Type scale (arm's-length readable; body >= 18px) */
+  /*
+   * Type scale (arm's-length readable; body >= 18px). Display sizes are fluid on
+   * viewport HEIGHT so screens fit short phones: full size from ~750px tall,
+   * shrinking towards the minimum at ~600px. note = captions/hints only.
+   */
+  --text-note: 1rem;
+  --text-note--line-height: 1.4;
   --text-body: 1.125rem;
-  --text-body--line-height: 1.5;
-  --text-lead: 1.375rem;
-  --text-lead--line-height: 1.4;
-  --text-title: 2.5rem;
-  --text-title--line-height: 1.05;
-  --text-hero: 3.75rem;
-  --text-hero--line-height: 0.95;
-  --text-mega: 6rem;
+  --text-body--line-height: 1.45;
+  --text-lead: clamp(1.25rem, 2.9dvh, 1.375rem);
+  --text-lead--line-height: 1.35;
+  --text-title: clamp(1.75rem, 5.4dvh, 2.5rem);
+  --text-title--line-height: 1.08;
+  --text-hero: clamp(2.25rem, 7.2dvh, 3.75rem);
+  --text-hero--line-height: 0.98;
+  --text-mega: clamp(3.5rem, 11.5dvh, 6rem);
   --text-mega--line-height: 0.9;
 
   /* Chunky "pressable" shadow */

@@ -4,11 +4,11 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cx } from './cx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type ButtonSize = 'lg' | 'xl';
+export type ButtonSize = 'md' | 'lg' | 'xl';
 
 export interface ButtonProps extends ComponentProps<'button'> {
   variant?: ButtonVariant;
-  /** lg = 56px min height (default), xl = 72px hero action. */
+  /** md = 48px (tertiary/in-card only), lg = 56px min height (default), xl = 72px hero action (64px on short viewports). */
   size?: ButtonSize;
   /** Stretch to full width. */
   block?: boolean;
@@ -24,8 +24,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
+  md: 'min-h-12 px-4 text-body gap-2',
   lg: 'min-h-14 px-6 text-lead gap-2',
-  xl: 'min-h-18 px-8 text-[1.75rem] gap-3',
+  xl: 'min-h-18 short:min-h-16 px-6 text-[1.75rem] short:text-[1.5rem] gap-3',
 };
 
 export function Button({

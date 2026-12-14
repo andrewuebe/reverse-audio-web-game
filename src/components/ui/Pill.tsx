@@ -3,7 +3,7 @@
 import type { ComponentProps } from 'react';
 import { cx } from './cx';
 
-export type PillTone = 'neutral' | 'accent' | 'rec' | 'play' | 'success' | 'warn' | 'danger' | 'teamA' | 'teamB';
+export type PillTone = 'neutral' | 'secondary' | 'accent' | 'rec' | 'play' | 'success' | 'warn' | 'danger' | 'teamA' | 'teamB';
 
 export interface PillProps extends ComponentProps<'span'> {
   tone?: PillTone;
@@ -11,6 +11,7 @@ export interface PillProps extends ComponentProps<'span'> {
 
 const tones: Record<PillTone, string> = {
   neutral: 'bg-surface-2 text-muted',
+  secondary: 'bg-secondary text-secondary-ink',
   accent: 'bg-accent text-accent-ink',
   rec: 'bg-rec text-rec-ink',
   play: 'bg-play text-play-ink',
