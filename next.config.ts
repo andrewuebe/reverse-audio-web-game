@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Spec 09: hide the floating Next dev badge (it sat over the thumb zone). Errors still surface.
+  devIndicators: false,
   async headers() {
     return [
       {

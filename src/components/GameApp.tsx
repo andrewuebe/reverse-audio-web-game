@@ -6,6 +6,7 @@
  */
 import { useState, type ComponentType } from 'react';
 import { GameProvider, defaultQuickPlaySettings, useGame, type GameAction, type Phase } from '@/game';
+import { cx } from '@/components/ui';
 import HomeScreen from '@/screens/HomeScreen';
 import SetupScreen from '@/screens/SetupScreen';
 import MicPrimerScreen from '@/screens/MicPrimerScreen';
@@ -69,54 +70,68 @@ const NEXT_ACTIONS: Record<Phase, Array<[string, () => GameAction]>> = {
   ],
 };
 
-/** Development-only flow walker. Never rendered in production builds. */
+/**
+ * Development-only flow walker. Never rendered in production builds.
+ * Collapsed: a 20x56 low-opacity tab on the right edge, vertically centred. It sits
+ * inside the screen's 20px side padding, so it never covers header, content or thumb
+ * zone. Tap it to slide a panel out to its left.
+ */
 function DebugStrip() {
   const { state, dispatch } = useGame();
   const [open, setOpen] = useState(false);
   const turn = state.turns[state.currentTurn];
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-start p-1 text-xs">
-      <div className="pointer-events-auto max-w-full rounded-lg border border-line bg-surface-2/95 text-muted shadow-pop-sm">
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          className="px-2 py-1 font-mono"
-          aria-expanded={open}
+    <div className="pointer-events-none fixed top-1/2 right-0 z-50 flex -translate-y-1/2 items-center text-xs">
+      {open && (
+        <div
+          id="dev-panel"
+          className="pointer-events-auto mr-1 flex w-60 max-w-[calc(100vw-2rem)] flex-col gap-1.5 rounded-lg border border-line bg-surface-2/95 p-2 text-muted shadow-pop-sm"
         >
-          {open ? '▾' : '▸'} dev · {state.phase}
-          {state.settings ? ` · ${state.currentTurn + 1}/${state.turns.length}` : ''}
-        </button>
-        {open && (
-          <div className="flex flex-col gap-1 px-2 pb-2">
-            <div className="font-mono">
-              {state.gameId} · mic {state.micReady ? 'on' : 'off'}
-              {turn ? ` · listens ${turn.listensUsed} · ${turn.recorderId}→${turn.imitatorId}` : ''}
-            </div>
-            <div className="flex flex-wrap gap-1">
-              {NEXT_ACTIONS[state.phase].map(([label, make]) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => dispatch(make())}
-                  className="rounded border border-line bg-surface px-2 py-1 text-ink"
-                >
-                  {label}
-                </button>
-              ))}
-              {state.phase !== 'home' && (
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: 'QUIT' })}
-                  className="rounded border border-line bg-surface px-2 py-1 text-danger"
-                >
-                  Quit
-                </button>
-              )}
-            </div>
+          <div className="font-mono text-ink">
+            dev · {state.phase}
+            {state.settings ? ` · ${state.currentTurn + 1}/${state.turns.length}` : ''}
           </div>
+          <div className="font-mono break-all">
+            {state.gameId} · mic {state.micReady ? 'on' : 'off'}
+            {turn ? ` · listens ${turn.listensUsed} · ${turn.recorderId}→${turn.imitatorId}` : ''}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {NEXT_ACTIONS[state.phase].map(([label, make]) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => dispatch(make())}
+                className="rounded border border-line bg-surface px-2 py-1 text-ink"
+              >
+                {label}
+              </button>
+            ))}
+            {state.phase !== 'home' && (
+              <button
+                type="button"
+                onClick={() => dispatch({ type: 'QUIT' })}
+                className="rounded border border-line bg-surface px-2 py-1 text-danger"
+              >
+                Quit
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="dev-panel"
+        aria-label={open ? 'Close dev tools' : 'Open dev tools'}
+        className={cx(
+          'pointer-events-auto flex h-14 w-5 items-center justify-center rounded-l-md border border-r-0 border-line bg-surface-2 font-mono text-sm text-muted transition-opacity',
+          open ? 'opacity-100' : 'opacity-40 hover:opacity-80',
         )}
-      </div>
+      >
+        <span aria-hidden="true">{open ? '›' : '‹'}</span>
+      </button>
     </div>
   );
 }
