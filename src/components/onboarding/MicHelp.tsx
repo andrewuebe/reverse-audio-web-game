@@ -24,7 +24,7 @@ function Steps({ platform }: { platform: HelpPlatform }) {
         <li key={step} className="flex gap-3 text-body">
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-display font-bold text-accent-ink"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary font-display font-bold text-secondary-ink"
           >
             {i + 1}
           </span>

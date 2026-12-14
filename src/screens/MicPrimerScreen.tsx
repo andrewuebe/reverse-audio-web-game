@@ -44,38 +44,38 @@ export default function MicPrimerScreen() {
   const failed = status !== 'idle' && status !== 'asking';
   const copy = COPY[status === 'asking' ? 'idle' : status];
 
+  // Idle/asking fits with zero scroll (spec 09); the help states may scroll under a sticky "Try again".
   return (
     <Screen
+      fit={!failed}
       top={
-        <Button variant="ghost" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3">
+        <Button variant="ghost" size="md" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3 text-lead">
           <span aria-hidden="true">←</span> Home
         </Button>
       }
-      bodyClassName="items-center gap-6 text-center"
+      bodyClassName="items-center text-center"
       actions={
-        <Button
-          size="xl"
-          block
-          onClick={turnOn}
-          disabled={status === 'asking'}
-          icon={<span className="text-[1.75rem]">{failed ? '🔁' : '🎤'}</span>}
-        >
+        <Button size="xl" block onClick={turnOn} disabled={status === 'asking'} icon={failed ? '🔁' : '🎤'}>
           {status === 'asking' ? 'Tap “Allow”…' : failed ? 'Try again' : 'Turn on the mic'}
         </Button>
       }
     >
-      <div className="my-auto flex w-full max-w-md flex-col items-center gap-6 py-2">
+      <div className="my-auto flex w-full max-w-md flex-col items-center gap-6 py-2 short:gap-4 short:py-1">
         <div
           aria-hidden="true"
           className={cx(
-            'flex size-32 items-center justify-center rounded-full text-[4rem] shadow-pop motion-safe:animate-pop-in',
-            failed ? 'bg-surface-2 text-warn' : 'bg-rec text-rec motion-safe:animate-pulse-ring',
+            'flex shrink-0 items-center justify-center rounded-full shadow-pop motion-safe:animate-pop-in',
+            failed
+              ? 'size-24 bg-surface-2 text-warn short:size-18'
+              : 'size-32 bg-rec text-rec motion-safe:animate-pulse-ring short:size-22',
           )}
         >
-          <span className="text-[4rem] leading-none">{copy.emoji}</span>
+          <span className={cx('leading-none', failed ? 'text-[3rem] short:text-[2.5rem]' : 'text-[4rem] short:text-[2.75rem]')}>
+            {copy.emoji}
+          </span>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 short:gap-2">
           <h1 className="font-display text-title font-bold tracking-tight text-balance">{copy.title}</h1>
           <p className="text-lead text-muted text-balance" role={failed ? 'alert' : undefined}>
             {status === 'unsupported' && inApp
@@ -85,10 +85,10 @@ export default function MicPrimerScreen() {
         </div>
 
         {!failed && (
-          <ul className="flex w-full flex-col gap-3 text-left">
+          <ul className="flex w-full flex-col gap-3 rounded-card bg-surface p-5 text-left short:gap-2 short:p-4">
             {PERKS.map((perk) => (
-              <li key={perk.text} className="flex items-center gap-4 rounded-card bg-surface p-4 text-body">
-                <span aria-hidden="true" className="text-[1.75rem] leading-none">
+              <li key={perk.text} className="flex items-center gap-3 text-body">
+                <span aria-hidden="true" className="w-7 shrink-0 text-center text-[1.5rem] leading-none">
                   {perk.emoji}
                 </span>
                 {perk.text}
@@ -104,17 +104,18 @@ export default function MicPrimerScreen() {
   );
 }
 
+// One line each at 360px wide (spec 09).
 const PERKS = [
-  { emoji: '🎙️', text: 'You’ll record short, silly clips: 5 seconds max.' },
-  { emoji: '🔒', text: 'Everything stays on this phone. Nothing is uploaded.' },
-  { emoji: '👆', text: 'Your browser asks next. Tap Allow.' },
+  { emoji: '🎙️', text: 'Clips are 5 seconds max.' },
+  { emoji: '🔒', text: 'Nothing gets uploaded.' },
+  { emoji: '👆', text: 'Tap Allow when asked.' },
 ] as const;
 
 const COPY: Record<Exclude<Status, 'checking' | 'asking'>, { emoji: string; title: string; body: string }> = {
   idle: {
     emoji: '🎤',
     title: 'Lend us your voice',
-    body: 'Backtalk needs the mic to record you and flip it backwards.',
+    body: 'We need the mic to record you and flip it backwards.',
   },
   denied: {
     emoji: '🙉',
