@@ -132,7 +132,11 @@ export default function ImitateScreen() {
             </div>
             {/* Chain secrecy is copy only (P24): shown while listens remain. */}
             {link && !outOfListens && (
-              <p className="text-center text-body font-semibold text-muted">Hold the phone to your ear 👂</p>
+              // Tight leading (and note size on tiny screens) so the review state still fits 360x600
+              // with a two-line "Copy {long name}’s sound" title (QA spec 15).
+              <p className="text-center text-body leading-snug font-semibold text-muted tiny:text-note">
+                Hold the phone to your ear 👂
+              </p>
             )}
           </>
         ) : (

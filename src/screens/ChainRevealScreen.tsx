@@ -176,7 +176,7 @@ export default function ChainRevealScreen() {
             🎉
           </p>
           <BigTitle size="hero">Chain complete!</BigTitle>
-          <p className="text-lead text-muted">Everyone, huddle up. Volume up 🔊</p>
+          <p className="text-lead text-muted">Everyone, huddle up. Volume&nbsp;up&nbsp;🔊</p>
         </Card>
       </Screen>
     );
@@ -196,7 +196,8 @@ export default function ChainRevealScreen() {
       <span className="flex min-w-0 items-center">
         <span className="shrink-0">Hear what&nbsp;</span>
         <span className="min-w-0 truncate">{starter}</span>
-        <span className="shrink-0">{hearFull ? ' said ▶' : ' ▶'}</span>
+        {/* Non-breaking: a leading plain space in a flex item collapses ("Anasaid"). */}
+        <span className="shrink-0">{hearFull ? ' said ▶' : ' ▶'}</span>
       </span>
     </Button>
   ) : (

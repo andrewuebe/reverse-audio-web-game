@@ -48,7 +48,18 @@ const CHAIN_STEPS: Step[] = [
   },
 ];
 
-const CONTENT: Record<GameFormat, { title: string; steps: Step[]; note: ReactNode }> = {
+/*
+ * Chain step bodies wrap to two lines at 360-390px, so on short viewports the Chain sheet
+ * tightens gaps and line height to fit unscrolled at 390x660 and 360x600 (QA spec 15).
+ * Classic keeps its original classes (`compact` undefined).
+ */
+const COMPACT = {
+  list: 'short:gap-2',
+  body: 'short:leading-snug tiny:leading-tight',
+  note: 'short:py-2 short:leading-snug tiny:mt-2',
+};
+
+const CONTENT: Record<GameFormat, { title: string; steps: Step[]; note: ReactNode; compact?: typeof COMPACT }> = {
   classic: {
     title: 'How Classic works',
     steps: CLASSIC_STEPS,
@@ -63,12 +74,13 @@ const CONTENT: Record<GameFormat, { title: string; steps: Step[]; note: ReactNod
     title: 'How Chain works',
     steps: CHAIN_STEPS,
     note: <>3 to 8 players. Only the listener should hear each clip.</>,
+    compact: COMPACT,
   },
 };
 
 /** Illustrated 4-step loop for the selected format (P10: stands in for a demo round). */
 export function HowItWorksSheet({ open, onClose, format = 'classic' }: HowItWorksSheetProps) {
-  const { title, steps, note } = CONTENT[format];
+  const { title, steps, note, compact } = CONTENT[format];
   return (
     <Sheet
       open={open}
@@ -80,7 +92,7 @@ export function HowItWorksSheet({ open, onClose, format = 'classic' }: HowItWork
         </Button>
       }
     >
-      <ol className="flex flex-col gap-3 tiny:gap-2">
+      <ol className={cx('flex flex-col gap-3 tiny:gap-2', compact?.list)}>
         {steps.map((step, i) => (
           <li key={step.title} className="flex items-start gap-3">
             <span
@@ -97,12 +109,12 @@ export function HowItWorksSheet({ open, onClose, format = 'classic' }: HowItWork
               <span className="font-display text-lead font-bold">
                 {i + 1}. {step.title}
               </span>
-              <span className="text-body text-muted">{step.body}</span>
+              <span className={cx('text-body text-muted', compact?.body)}>{step.body}</span>
             </div>
           </li>
         ))}
       </ol>
-      <p className="mt-4 rounded-card bg-surface-2 px-4 py-3 text-body text-ink short:mt-3">{note}</p>
+      <p className={cx('mt-4 rounded-card bg-surface-2 px-4 py-3 text-body text-ink short:mt-3', compact?.note)}>{note}</p>
     </Sheet>
   );
 }
