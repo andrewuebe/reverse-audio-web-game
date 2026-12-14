@@ -9,8 +9,8 @@ Spec: [../specs/03-game-engine.md](../specs/03-game-engine.md). Owns `src/game/*
 - [x] `selectors.ts` (+ tests): current/next turn, player/team lookup, last turn
 - [x] `reducer.ts` (+ tests): full phase machine, out-of-phase ignores, listen cap, MIC_LOST resume, PLAY_AGAIN
 - [x] `clipStore.ts` (+ tests)
-- [ ] `GameProvider.tsx`: context, hydration/persist of lastSettings, clip cleanup, track()
-- [ ] `index.ts`: public exports
+- [x] `GameProvider.tsx`: context, hydration/persist of lastSettings, clip cleanup, track()
+- [x] `index.ts`: public exports
 - [ ] `GameApp.tsx`: provider + phase switch + dev-only debug strip
 - [ ] Public API documented below; `## Notes` in spec
 
