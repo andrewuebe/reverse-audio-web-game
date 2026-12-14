@@ -101,4 +101,19 @@ Each screen at 390x660 and 360x600: zero body overflow (except Setup/Recap/Mic-d
 
 ## Notes
 
-_(appended after review)_
+**Outcome (art director review, two rounds, production build in a browser).**
+
+Landed as specified, with these deviations and additions:
+- Record/Imitate titles dropped the player name (the header already shows it); idle Record/Imitate have no footer at all (the hold button is the action). The idle hold button carries a red mic badge + red rim so it reads as pressable without using accent; locked is visibly dimmer.
+- Setup mode labels shortened to "Solo" / "Teams"; summary reads "4 turns · about 4 min"; Rounds is one compact row.
+- Mic primer idle disc is `stage` with a lilac pulse (red is reserved for recording).
+- Recap: clip chips use Original / Backwards / Copy / Flipped; Play all + Share share one row; only "Play again" is sticky.
+- Screen body clips horizontal overflow (with an 8px bleed for focus rings/shadows); a 4px sideways scroll in Setup was fixed at source.
+- Dev chrome: debug strip is a 20x56 tab on the right edge; `devIndicators: false` in next.config.ts (needs a dev-server restart to take effect).
+- `Card tone="accent"` and `Pill tone="accent"` are deprecated but still compile; nothing uses them.
+
+**Verified visually (zero vertical and horizontal body overflow, no wrapped/clipped button labels) at 390x660 and 360x600:** Home (with and without install banner at 360x600), How-it-works sheet, Setup default solo (fits at 390x660; scrolls with more players or teams, by design), Mic primer idle, Pass (both variants, 12-character name), Record idle / idea card / recording / review, Imitate locked / unlocked / review, Reveal steps 1 to 3 (with and without prompt text), Turn result correct / close / miss with 2, 4 and 8 players, Recap (scrolls by design). Spot-checked at 390x844: Home, Record idle, Pass.
+
+**Not verified:** a real iPhone (emulated viewports in Chromium only, so safe-area insets and Safari font metrics are untested); teams mode beyond Setup; the iOS variant of the install banner (only the Chromium "Install" variant was triggered); mic denied was seen, unsupported/no-device/error states were not; the dev debug tab and dev indicator (review used the production build); reduced-motion rendering.
+
+**Known leftovers:** white-on-`rec` text is 3.2:1 (pre-existing; fine for the large countdown, marginal for the "Recording" pill label). Accent only appears as: primary button, wordmark, winner crown, focus ring.
