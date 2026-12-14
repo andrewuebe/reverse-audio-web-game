@@ -9,9 +9,9 @@ Spec: [../specs/07-recap-share.md](../specs/07-recap-share.md). Owns `src/screen
 - Missing clips: chip hidden; Play all/Share hidden when the turn has no audio.
 
 ## Checklist
-- [ ] Pure helpers + tests
-- [ ] `useReel` hook
-- [ ] WinnerBanner + Scoreboard
-- [ ] ClipChip + HighlightCard with share flow + `track('clip_shared')`
-- [ ] RecapScreen wiring (actions: Play again / Change players / Home)
-- [ ] tsc / eslint / vitest clean; `## Notes` in spec
+- [x] Pure helpers + tests
+- [x] `useReel` hook
+- [x] WinnerBanner + Scoreboard
+- [x] ClipChip + HighlightCard with share flow + `track('clip_shared')`
+- [x] RecapScreen wiring (actions: Play again / Change players / Home)
+- [x] tsc / eslint / vitest clean; `## Notes` in spec
