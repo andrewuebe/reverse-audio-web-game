@@ -10,5 +10,5 @@ Verify per step: `npx tsc --noEmit` (own files), `npx eslint <own paths>`. No `n
 - [x] RecordScreen: title/hint, idea card (another/clear → `SET_PROMPT`), record stage, review (play back / retake / Lock it in → setClip original+reversed → `ORIGINAL_RECORDED`)
 - [x] ImitateScreen: reversed original PlayButton + ListenPips (`LISTEN_USED` on play start), record locked until 1 listen, review (Hear my take / Retake / Flip it! → setClip imitation+imitationReversed → `IMITATION_RECORDED`)
 - [x] RevealScreen: 3 steps (auto-play imitationReversed → Reveal original + prompt → verdict buttons → `JUDGE`), compact replay row for all four clips
-- [ ] TurnResultScreen: verdict splash + points, standings, `NEXT_TURN` (next recorder / "See the highlights"), CSS confetti for correct (motion-safe)
+- [x] TurnResultScreen: verdict splash + points, standings, `NEXT_TURN` (next recorder / "See the highlights"), CSS confetti for correct (motion-safe)
 - [ ] `## Notes` in spec, final lint/tsc pass
