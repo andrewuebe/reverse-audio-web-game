@@ -43,27 +43,18 @@ export default function RecapScreen() {
 
   return (
     <Screen
-      bodyClassName="gap-6"
+      bodyClassName="gap-6 short:gap-4"
+      // Recap may scroll; the sticky footer holds only the one primary.
       actions={
-        <>
-          <Button size="xl" block onClick={() => go('PLAY_AGAIN')}>
-            Play again
-          </Button>
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="secondary" onClick={() => go('NEW_GAME')}>
-              Change players
-            </Button>
-            <Button variant="ghost" onClick={() => go('QUIT')}>
-              Home
-            </Button>
-          </div>
-        </>
+        <Button size="xl" block onClick={() => go('PLAY_AGAIN')}>
+          Play again
+        </Button>
       }
     >
       <WinnerBanner winners={winners} />
       <Scoreboard scores={scores} topPoints={winners[0]?.points ?? null} />
 
-      <section aria-labelledby="recap-reel" className="flex flex-col gap-4 pb-2">
+      <section aria-labelledby="recap-reel" className="flex flex-col gap-4 short:gap-3">
         <h2 id="recap-reel" className="font-display text-title font-bold tracking-tight">
           Highlight reel
         </h2>
@@ -89,6 +80,15 @@ export default function RecapScreen() {
           })
         )}
       </section>
+
+      <div className="grid grid-cols-2 gap-3 pb-2">
+        <Button variant="secondary" size="md" className="min-h-14! px-3!" onClick={() => go('NEW_GAME')}>
+          Change players
+        </Button>
+        <Button variant="secondary" size="md" className="min-h-14! px-3!" onClick={() => go('QUIT')}>
+          Home
+        </Button>
+      </div>
     </Screen>
   );
 }

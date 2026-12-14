@@ -25,8 +25,8 @@ export function Scoreboard({ scores, topPoints, className }: ScoreboardProps) {
           <li
             key={row.id}
             className={cx(
-              'flex min-h-16 items-center gap-3 rounded-card px-4 py-2',
-              winner ? 'border-2 border-accent bg-surface-2' : 'bg-surface',
+              'flex min-h-16 items-center gap-3 rounded-card px-4 py-2 short:min-h-14',
+              winner ? 'border-2 border-secondary bg-surface-2' : 'bg-surface',
             )}
           >
             <span className="w-8 shrink-0 text-center font-display text-lead font-bold text-muted">{rank}</span>
@@ -39,7 +39,7 @@ export function Scoreboard({ scores, topPoints, className }: ScoreboardProps) {
               <Avatar name={row.name} size="sm" />
             )}
             <span className="min-w-0 flex-1 truncate font-display text-lead font-semibold">{row.name}</span>
-            {winner && <CrownIcon className="size-6 shrink-0 text-accent" />}
+            {winner && <CrownIcon className="size-6 shrink-0 text-secondary" />}
             <span className="shrink-0 font-display text-title font-bold tabular-nums">
               {row.points}
               <span className="sr-only"> {row.points === 1 ? 'point' : 'points'}</span>

@@ -81,13 +81,13 @@ export function HighlightCard({
     <article
       aria-label={`${recorderName} to ${imitatorName}${featured ? ', clip of the game' : ''}`}
       className={cx(
-        'flex flex-col gap-4 rounded-card p-5',
-        featured ? 'border-4 border-accent bg-surface-2 shadow-pop' : 'border-2 border-line bg-surface',
+        'flex flex-col gap-4 rounded-card p-5 short:gap-3 short:p-4',
+        featured ? 'border-2 border-stage-line bg-stage shadow-pop' : 'border-2 border-line bg-surface',
       )}
     >
       {featured && (
-        <div className="-mt-1 flex items-center gap-2 self-start rounded-full bg-accent px-4 py-1.5 font-display text-lead font-bold text-accent-ink">
-          <StarIcon className="size-6" />
+        <div className="-mt-1 flex items-center gap-2 self-start rounded-full bg-secondary px-3 py-1 font-display text-body font-bold text-secondary-ink">
+          <StarIcon className="size-5" />
           Clip of the game
         </div>
       )}
@@ -152,19 +152,20 @@ export function HighlightCard({
               aria-pressed={playingAll}
               icon={playingAll ? <StopIcon className="size-6" /> : <PlayIcon className="size-6" />}
               onClick={() => (playingAll ? reel.stop() : reel.playAll(turn.index, items))}
-              className={cx(playingAll && 'border-play bg-play text-play-ink')}
+              className={cx(playingAll && 'border-play! bg-play! text-play-ink!')}
             >
               {playingAll ? 'Stop' : 'Play all'}
             </Button>
           )}
 
           <div className="flex flex-col gap-2">
+            {/* Secondary: "Play again" in the sticky footer is the recap's one accent action. */}
             <Button
-              size="xl"
+              variant="secondary"
               block
               disabled={sharing}
               onClick={onShare}
-              icon={<ShareIcon className="size-8" />}
+              icon={<ShareIcon className="size-6" />}
             >
               {sharing ? 'Sharing…' : 'Share this clip'}
             </Button>
