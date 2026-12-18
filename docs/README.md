@@ -26,7 +26,7 @@ The status column is maintained by the orchestrator session. All packages were c
 
 ## Remote play (Back & Forth), planned
 
-Approved by the owner on 2026-12-18; in progress. R0 (real-device spike) passed: [remote-play/R0-SPIKE.md](remote-play/R0-SPIKE.md). R1 (contract, rules, WAV checks) is in `src/remote/`. R2 to R6 are not built, so nothing is playable yet. Requirements, technical design and work packages: [remote-play/PRD.md](remote-play/PRD.md). Owner's brief: [remote-play/BRIEF.md](remote-play/BRIEF.md). Specialist papers: [remote-play/discussion/](remote-play/discussion/).
+Approved by the owner on 2026-12-18; in progress. R0 (real-device spike) passed: [remote-play/R0-SPIKE.md](remote-play/R0-SPIKE.md). R1 (contract, rules, WAV checks) is in `src/remote/`. R2 (backend) is in `src/remote/server/` and `src/app/api/remote/`; it needs a database, see [remote-play/SETUP.md](remote-play/SETUP.md). R3 to R6 are not built, so nothing is playable yet. Requirements, technical design and work packages: [remote-play/PRD.md](remote-play/PRD.md). Owner's brief: [remote-play/BRIEF.md](remote-play/BRIEF.md). Specialist papers: [remote-play/discussion/](remote-play/discussion/).
 
 ## Chain format work packages
 
