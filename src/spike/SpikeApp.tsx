@@ -353,7 +353,9 @@ function SpikeInner() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 bg-bg px-4 py-6 text-ink">
+    // The app's <body> is overflow-hidden (game screens scroll inside <Screen>), so this page scrolls itself.
+    <div className="h-dvh overflow-y-auto overscroll-contain bg-bg text-ink">
+    <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-16">
       <h1 className="text-title font-bold">Device test</h1>
       <p className="text-body">
         Do the three steps in order, answer what you heard, then send the report at the bottom. Turn the
@@ -460,6 +462,7 @@ function SpikeInner() {
         />
       </section>
     </main>
+    </div>
   );
 }
 
