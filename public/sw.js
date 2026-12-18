@@ -1,4 +1,4 @@
-/* Backtalk service worker. Hand-written, no build step (DECISIONS T7).
+/* BackWords service worker. Hand-written, no build step (DECISIONS T7).
  *
  * Bump VERSION whenever this file's caching behaviour changes; old caches are
  * deleted on activate. Hashed /_next/static assets never need a bump.
@@ -11,7 +11,7 @@
  * ServiceWorkerRegistration for assets loaded before this worker took control).
  */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `backtalk-${VERSION}`;
 
 const PRECACHE = [

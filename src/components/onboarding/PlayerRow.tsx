@@ -59,7 +59,7 @@ export function PlayerRow({
             <Avatar name={player.name} />
             <span
               aria-hidden="true"
-              className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-bg bg-ink text-[0.8rem] font-bold text-bg"
+              className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-bg bg-navy text-[0.8rem] font-bold text-bg"
             >
               ⇄
             </span>
@@ -102,7 +102,7 @@ export function PlayerRow({
           onClick={onRemove}
           disabled={!canRemove}
           aria-label={`Remove ${player.name || label}`}
-          className="flex h-14 w-11 shrink-0 items-center justify-center rounded-button text-lead text-muted hover:bg-surface active:bg-surface-2 disabled:opacity-25"
+          className="flex h-14 w-11 shrink-0 items-center justify-center rounded-button text-lead text-muted hover:bg-surface active:bg-surface disabled:opacity-25"
         >
           ✕
         </button>

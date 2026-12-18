@@ -6,16 +6,16 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Backtalk',
-    short_name: 'Backtalk',
+    name: 'BackWords',
+    short_name: 'BackWords',
     description:
       "The pass-the-phone party game where you imitate your friends' voices played backwards.",
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#140c2b',
-    theme_color: '#140c2b',
+    background_color: '#F9F5EE',
+    theme_color: '#F9F5EE',
     categories: ['games', 'entertainment'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

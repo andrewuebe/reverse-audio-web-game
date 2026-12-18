@@ -44,15 +44,15 @@ export function Sheet({ open, onClose, title, children, actions, hideClose, clas
         if (e.target === e.currentTarget) onClose(); // backdrop tap
       }}
       className={cx(
-        'm-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-sheet bg-surface p-0 text-left text-ink',
-        'backdrop:bg-black/65 open:animate-sheet-up',
+        'm-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-sheet border-t-4 border-navy bg-bg p-0 text-left text-ink',
+        'backdrop:bg-navy/50 open:animate-sheet-up',
         className,
       )}
     >
       <div className="flex max-h-[90dvh] flex-col px-safe pt-4 pb-safe short:pt-3">
-        <div className="mx-auto mb-3 h-1.5 w-12 shrink-0 rounded-full bg-line short:mb-2 tiny:hidden" aria-hidden="true" />
+        <div className="mx-auto mb-3 h-1.5 w-12 shrink-0 rounded-full bg-line-soft short:mb-2 tiny:hidden" aria-hidden="true" />
         <div className="flex shrink-0 items-center justify-between gap-4 pb-3 short:pb-2">
-          <h2 id={titleId} className="font-display text-title font-bold tracking-tight text-balance">
+          <h2 id={titleId} className="font-brand text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] tracking-normal pr-[0.08em] text-balance">
             {title}
           </h2>
           {!hideClose && (
@@ -60,7 +60,7 @@ export function Sheet({ open, onClose, title, children, actions, hideClose, clas
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 font-display text-body text-ink hover:bg-line"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface font-sans text-body text-ink hover:bg-line-soft"
             >
               <span aria-hidden="true">✕</span>
             </button>

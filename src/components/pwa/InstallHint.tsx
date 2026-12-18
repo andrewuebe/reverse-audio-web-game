@@ -74,13 +74,13 @@ export function InstallHint({ className }: InstallHintProps) {
   if (dismissed) return null;
   if (!deferred && platform !== 'ios') return null;
 
-  // Compact single-row banner (spec 09), ~64px: icon · one line of text (+ iOS how-to) · action · dismiss.
+  // Compact single-row outline banner (spec 09 geometry, spec 16 paper), ~64px: icon · one line of text (+ iOS how-to) · action · dismiss.
   return (
     <div
       role="note"
-      aria-label="Install Backtalk"
+      aria-label="Install BackWords"
       className={cx(
-        'flex min-h-16 w-full items-center gap-2 rounded-2xl border-2 border-line bg-surface-2/90 py-1.5 pr-1 pl-2.5 text-left',
+        'flex min-h-16 w-full items-center gap-2 rounded-button border-2 border-line bg-surface-2 py-1.5 pr-1 pl-2.5 text-left',
         className,
       )}
     >
@@ -96,7 +96,7 @@ export function InstallHint({ className }: InstallHintProps) {
           <Button
             size="md"
             variant="secondary"
-            className="shrink-0 px-3 shadow-pop-sm"
+            className="shrink-0 px-3"
             onClick={async () => {
               await deferred.prompt();
               await deferred.userChoice.catch(() => undefined);

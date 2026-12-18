@@ -210,7 +210,7 @@ export default function ChainRevealScreen() {
     >
       <span className="flex min-w-0 flex-col items-center gap-0.5">
         <span>Play again</span>
-        <span className="max-w-full truncate font-sans text-note font-bold opacity-80">{nextStarter} starts next</span>
+        <span className="max-w-full truncate font-sans text-note font-bold">{nextStarter} starts next</span>
       </span>
     </Button>
   );

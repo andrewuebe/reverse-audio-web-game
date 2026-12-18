@@ -37,10 +37,10 @@ import {
   togglePlayerTeam,
 } from '@/components/onboarding/setupDraft';
 
-// Team colour is identity only (spec 09): card border + count pill, never text or fills.
+// Team colour is identity only (spec 09): the card's left edge + count pill, never text or fills.
 const TEAM_STYLE: Record<TeamId, { border: string; tone: 'teamA' | 'teamB' }> = {
-  A: { border: 'border-team-a', tone: 'teamA' },
-  B: { border: 'border-team-b', tone: 'teamB' },
+  A: { border: 'border-l-team-a', tone: 'teamA' },
+  B: { border: 'border-l-team-b', tone: 'teamB' },
 };
 
 /**
@@ -208,7 +208,7 @@ export default function SetupScreen() {
               Players <span className="tabular-nums">({draft.players.length}/{MAX_PLAYERS})</span>
             </h2>
             {teams && (
-              <Button variant="secondary" size="md" onClick={() => update((d) => shuffleTeams(d))} icon="🔀" className="px-3 shadow-pop-sm">
+              <Button variant="secondary" size="md" onClick={() => update((d) => shuffleTeams(d))} icon="🔀" className="px-3">
                 Shuffle teams
               </Button>
             )}
@@ -220,7 +220,7 @@ export default function SetupScreen() {
             const members = ordered.filter((p) => p.teamId === id);
             const style = TEAM_STYLE[id];
             return (
-              <div key={id} className={cx('flex flex-col gap-3 rounded-card border-l-8 bg-surface p-4 short:gap-2 short:p-3', style.border)}>
+              <div key={id} className={cx('flex flex-col gap-3 rounded-card border-2 border-l-8 border-y-line border-r-line bg-surface-2 p-4 short:gap-2 short:p-3', style.border)}>
                 <div className="flex items-center gap-3">
                   <input
                     type="text"
@@ -236,7 +236,7 @@ export default function SetupScreen() {
                       const el = e.currentTarget;
                       window.setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
                     }}
-                    className="min-h-12 min-w-0 flex-1 rounded-button border-2 border-transparent bg-transparent px-2 font-display text-lead font-bold text-ink outline-none focus:border-secondary focus:bg-surface-2"
+                    className="min-h-12 min-w-0 flex-1 rounded-button border-2 border-transparent bg-transparent px-2 font-display text-lead font-bold text-ink outline-none focus:border-secondary focus:bg-bg"
                   />
                   <Badge tone={style.tone} className="shrink-0 tabular-nums">
                     {members.length}
@@ -263,7 +263,7 @@ export default function SetupScreen() {
 
       {/* One compact card (spec 09): label left, stepper right, explainer under it. Classic only. */}
       {!chain && (
-        <section className="flex flex-col gap-1 rounded-card bg-surface p-4 short:p-3" aria-labelledby="setup-rounds">
+        <section className="flex flex-col gap-1 rounded-card border-2 border-line bg-surface-2 p-4 short:p-3" aria-labelledby="setup-rounds">
           <div className="flex items-center justify-between gap-3">
             <h2 id="setup-rounds" className="font-display text-body font-semibold text-ink">
               Rounds
@@ -284,7 +284,7 @@ export default function SetupScreen() {
       )}
 
       {problems.length > 1 && (
-        <ul className="flex flex-col gap-1 rounded-card border-2 border-warn/60 p-4 text-body text-warn" aria-label="Fix these to start">
+        <ul className="flex flex-col gap-1 rounded-card border-2 border-warn p-4 text-body text-warn" aria-label="Fix these to start">
           {shownProblems.map((p) => (
             <li key={p}>• {p}</li>
           ))}

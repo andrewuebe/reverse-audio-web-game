@@ -66,13 +66,13 @@ export default function PassScreen() {
           'motion-safe:animate-[pop-in_220ms_ease-out_both]',
         )}
       >
-        <p className="rounded-full bg-bg/60 px-4 py-1.5 font-display text-body font-semibold leading-tight text-ink">
+        <p className="rounded-full bg-surface px-4 py-1.5 font-sans text-body font-bold leading-tight text-muted">
           {role}
         </p>
-        <Avatar name={target} size="lg" className="ring-4 ring-stage-line tiny:size-16" />
+        <Avatar name={target} size="lg" className="tiny:size-16" />
         <h1
           className={cx(
-            'font-display font-bold tracking-tight text-balance [overflow-wrap:anywhere]',
+            'pr-[0.08em] font-brand tracking-normal text-ink text-balance [overflow-wrap:anywhere]',
             target.length > 9 ? 'text-title' : 'text-hero',
           )}
         >

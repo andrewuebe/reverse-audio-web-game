@@ -16,7 +16,7 @@ const OPTIONS: { format: GameFormat; emoji: string; label: string }[] = [
 
 /**
  * Home's Classic | Chain choice (P14). Same visual pattern as ModeToggle: two 56px radio
- * rows side by side, selected = stage fill + secondary border + filled dot (spec 09).
+ * rows side by side, selected = lavender tint + secondary border + filled dot (spec 16).
  */
 export function FormatToggle({ value, onChange, className }: FormatToggleProps) {
   return (
@@ -31,12 +31,13 @@ export function FormatToggle({ value, onChange, className }: FormatToggleProps) 
             aria-checked={checked}
             onClick={() => onChange(o.format)}
             className={cx(
-              'flex min-h-14 items-center gap-2.5 rounded-button border-2 px-3.5 text-left font-display text-lead font-semibold leading-none text-ink',
+              // Narrow phones (360px): tighter padding and an 18px label so it never runs into the radio dot.
+              'flex min-h-14 items-center gap-2 rounded-button border-4 px-2.5 text-left font-display text-lead font-semibold leading-none text-ink max-[379px]:text-body',
               'transition-[transform,background-color,border-color] duration-100 active:translate-y-0.5',
-              checked ? 'border-secondary bg-stage shadow-pop-sm' : 'border-line bg-surface hover:bg-surface-2',
+              checked ? 'border-secondary bg-secondary/15' : 'border-line-soft bg-bg hover:bg-surface',
             )}
           >
-            <span aria-hidden="true" className="text-[1.5rem] leading-none">
+            <span aria-hidden="true" className="shrink-0 text-[1.5rem] leading-none max-[379px]:text-[1.25rem]">
               {o.emoji}
             </span>
             <span className="min-w-0 flex-1 whitespace-nowrap">{o.label}</span>

@@ -102,9 +102,9 @@ function DebugStrip() {
       {open && (
         <div
           id="dev-panel"
-          className="pointer-events-auto mr-1 flex w-60 max-w-[calc(100vw-2rem)] flex-col gap-1.5 rounded-lg border border-line bg-surface-2/95 p-2 text-muted shadow-pop-sm"
+          className="pointer-events-auto mr-1 flex w-60 max-w-[calc(100vw-2rem)] flex-col gap-1.5 rounded-lg border border-bg/30 bg-navy p-2 font-mono text-bg/80"
         >
-          <div className="font-mono text-ink">
+          <div className="font-mono text-bg">
             dev · {state.phase}
             {state.settings ? ` · ${state.currentTurn + 1}/${state.turns.length}` : ''}
             {link ? ` · link ${link.position}/${link.total}` : ''}
@@ -119,7 +119,7 @@ function DebugStrip() {
                 key={label}
                 type="button"
                 onClick={() => dispatch(make())}
-                className="rounded border border-line bg-surface px-2 py-1 text-ink"
+                className="rounded border border-bg/40 px-2 py-1 text-bg"
               >
                 {label}
               </button>
@@ -128,7 +128,7 @@ function DebugStrip() {
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'QUIT' })}
-                className="rounded border border-line bg-surface px-2 py-1 text-danger"
+                className="rounded border border-bg/40 px-2 py-1 text-danger-fill"
               >
                 Quit
               </button>
@@ -143,7 +143,7 @@ function DebugStrip() {
         aria-controls="dev-panel"
         aria-label={open ? 'Close dev tools' : 'Open dev tools'}
         className={cx(
-          'pointer-events-auto flex h-14 w-5 items-center justify-center rounded-l-md border border-r-0 border-line bg-surface-2 font-mono text-sm text-muted transition-opacity',
+          'pointer-events-auto flex h-14 w-5 items-center justify-center rounded-l-md bg-navy font-mono text-sm text-bg transition-opacity',
           open ? 'opacity-100' : 'opacity-40 hover:opacity-80',
         )}
       >

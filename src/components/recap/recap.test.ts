@@ -93,14 +93,14 @@ describe('joinNames', () => {
 describe('shareMetaFor', () => {
   it('builds a slugified filename and copy', () => {
     const m = shareMetaFor('Zoë', 'Bob!');
-    expect(m.filename).toBe('backtalk-zoe-bob.wav');
-    expect(m.title).toBe('Backtalk: can you tell what Zoë said?');
+    expect(m.filename).toBe('backwords-zoe-bob.wav');
+    expect(m.title).toBe('BackWords: can you tell what Zoë said?');
     expect(m.text).toContain('Bob!');
   });
   it('falls back when names are missing or unsluggable', () => {
     const m = shareMetaFor(undefined, '★★');
-    expect(m.filename).toBe('backtalk-recorder-imitator.wav');
-    expect(m.title).toBe('Backtalk: can you tell what Someone said?');
+    expect(m.filename).toBe('backwords-recorder-imitator.wav');
+    expect(m.title).toBe('BackWords: can you tell what Someone said?');
   });
 });
 

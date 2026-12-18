@@ -7,7 +7,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'md' | 'lg' | 'xl';
 
 export interface ButtonProps extends ComponentProps<'button'> {
-  /** primary = the one accent action per screen (spec 09); everything else is secondary/ghost. */
+  /**
+   * primary = the one terracotta sticker slab per screen state (spec 16); secondary = paper
+   * outline; ghost = tertiary, no outline; danger = outlined destructive.
+   */
   variant?: ButtonVariant;
   /** md = 48px (tertiary/in-card only), lg = 56px min height (default), xl = 72px hero action (64px on short viewports). */
   size?: ButtonSize;
@@ -21,10 +24,10 @@ export interface ButtonProps extends ComponentProps<'button'> {
 }
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-ink shadow-pop active:shadow-pop-sm',
-  secondary: 'bg-surface-2 text-ink border-2 border-line shadow-pop active:shadow-pop-sm',
-  ghost: 'bg-transparent text-ink hover:bg-surface active:bg-surface-2',
-  danger: 'bg-danger text-on-color shadow-pop active:shadow-pop-sm',
+  primary: 'bg-accent text-accent-ink sticker active:bg-accent-press active:shadow-pop-sm',
+  secondary: 'bg-bg text-ink border-4 border-muted active:bg-surface',
+  ghost: 'bg-transparent text-ink hover:bg-surface active:bg-surface',
+  danger: 'bg-bg text-danger border-4 border-danger active:bg-danger/15',
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -48,7 +51,7 @@ export function Button({
       type={type}
       className={cx(
         // Labels never wrap (spec 09): shorten copy or pass a smaller text class instead.
-        'inline-flex min-w-14 select-none items-center justify-center whitespace-nowrap rounded-button font-display font-semibold leading-none',
+        'inline-flex min-w-14 select-none items-center justify-center whitespace-nowrap rounded-button font-sans font-bold leading-none',
         'transition-[transform,box-shadow,background-color] duration-100 active:translate-y-0.5',
         'disabled:pointer-events-none disabled:opacity-40',
         variants[variant],

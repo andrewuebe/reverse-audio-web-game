@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Generates the Backtalk app icons from one geometric definition, with zero
+// Generates the BackWords app icons from one geometric definition, with zero
 // dependencies: a tiny supersampling rasterizer plus PNG/ICO encoders built on
 // node:zlib. Re-run after changing the mark: `node scripts/generate-icons.mjs`.
 //
-// Mark: an accent speech bubble with a "rewind" glyph (two left-pointing
-// triangles) cut out in the page colour, i.e. "talking backwards".
+// Mark: the old BackWords starburst as a comic sticker (spec 16 section 8): a
+// 14-point coral burst with an ink-navy outline and a hard navy extrusion down
+// and to the right, on cream paper. Redrawn geometrically from the old app's
+// ios-light.png (no original vector exists).
 //
 // Outputs (all committed):
 //   src/app/icon.svg          vector icon (Next adds <link rel="icon">)
@@ -20,21 +22,54 @@ import { deflateSync } from 'node:zlib';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Design tokens (src/app/globals.css): --color-bg and --color-accent.
-const BG = '#140c2b';
-const ACCENT = '#c8ff3d';
+// Design tokens (src/app/globals.css): --color-bg, --color-rec-soft (coral-500), --color-navy.
+const BG = '#F9F5EE';
+const CORAL = '#EB6F5C';
+const NAVY = '#1F2833';
 
 // ---------------------------------------------------------------- geometry
 // Everything is authored on a 512x512 canvas.
 
-/** Mark content, centred on (256, 256) once `dy` is applied. */
+const POINTS = 14;
+const R_OUTER = 196;
+const R_INNER = 132;
+const EXTRUDE = 16; // navy extrusion offset, +x and +y
+const FACE = 0.91; // coral face = the burst at 91%; the remaining rim is the navy outline
+// Quarter of a point-to-point step off vertical: no point is exactly vertical
+// (or, with 14 points, exactly horizontal), so the burst reads as hand-cut.
+const ROTATION = -Math.PI / 2 + (2 * Math.PI) / POINTS / 4;
+
+/** The burst outline centred on (256, 256): alternating outer and inner radius. */
+function burst(scale = 1, dx = 0, dy = 0) {
+  return Array.from({ length: POINTS * 2 }, (_, i) => {
+    const r = (i % 2 === 0 ? R_OUTER : R_INNER) * scale;
+    const a = ROTATION + (i * Math.PI) / POINTS;
+    return [256 + dx + r * Math.cos(a), 256 + dy + r * Math.sin(a)];
+  });
+}
+
+/**
+ * Mark content, centred on (256, 256) once the nudge is applied. Painted back to front:
+ * the navy burst offset by the extrusion, the side walls joining it to the outline (each
+ * edge swept along the offset, so the extrusion is solid like the original, not a
+ * detached drop shadow), the navy outline burst, then the coral face.
+ */
+const OUTLINE = burst();
 const CONTENT = [
-  { type: 'rrect', x: 88, y: 104, w: 336, h: 240, r: 80, fill: ACCENT }, // bubble
-  { type: 'poly', points: [[150, 300], [250, 300], [118, 424]], fill: ACCENT }, // tail
-  { type: 'poly', points: [[146, 224], [254, 152], [254, 296]], fill: BG }, // rewind 1
-  { type: 'poly', points: [[258, 224], [366, 152], [366, 296]], fill: BG }, // rewind 2
+  { type: 'poly', points: burst(1, EXTRUDE, EXTRUDE), fill: NAVY },
+  ...OUTLINE.map(([x, y], i) => {
+    const [nx, ny] = OUTLINE[(i + 1) % OUTLINE.length];
+    return {
+      type: 'poly',
+      points: [[x, y], [nx, ny], [nx + EXTRUDE, ny + EXTRUDE], [x + EXTRUDE, y + EXTRUDE]],
+      fill: NAVY,
+    };
+  }),
+  { type: 'poly', points: OUTLINE, fill: NAVY },
+  { type: 'poly', points: burst(FACE), fill: CORAL },
 ];
-const CONTENT_DY = -8; // content spans y 104..424; nudge to optical centre
+const CONTENT_DX = -EXTRUDE / 2; // the extrusion adds 16px right and down;
+const CONTENT_DY = -EXTRUDE / 2; // nudge so the whole sticker is centred
 
 /**
  * @param {{ bleed: boolean, scale: number }} v
@@ -42,7 +77,7 @@ const CONTENT_DY = -8; // content spans y 104..424; nudge to optical centre
  *   scale: content scale around the centre (maskable safe zone = 80% circle).
  */
 function shapesFor({ bleed, scale }) {
-  const t = ([x, y]) => [256 + scale * (x - 256), 256 + scale * (y - 256 + CONTENT_DY)];
+  const t = ([x, y]) => [256 + scale * (x - 256 + CONTENT_DX), 256 + scale * (y - 256 + CONTENT_DY)];
   const content = CONTENT.map((s) => {
     if (s.type === 'poly') return { ...s, points: s.points.map(t) };
     const [x, y] = t([s.x, s.y]);

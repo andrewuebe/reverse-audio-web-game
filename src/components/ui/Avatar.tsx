@@ -22,7 +22,7 @@ export function Avatar({ name, size = 'md', className }: AvatarProps) {
       role="img"
       aria-label={name || 'Player'}
       className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-full font-display font-bold leading-none text-on-color',
+        'inline-flex shrink-0 items-center justify-center rounded-full border-2 border-navy font-sans font-bold leading-none text-on-color',
         sizes[size],
         avatarColor(name),
         className,

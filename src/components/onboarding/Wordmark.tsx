@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import type { AnimationItem } from 'lottie-web';
 import { cx } from '@/components/ui';
 
 export interface WordmarkProps {
@@ -7,37 +9,77 @@ export interface WordmarkProps {
 }
 
 /**
- * "Backtalk" logo: chunky accent wordmark (the brand's one accent highlight) with its
- * mirror image underneath (the reversed-audio joke, in type) and a little rewind badge.
- * Sized on width AND height so it compresses on short phones (spec 09).
+ * Frame shown (and held) under prefers-reduced-motion: all nine letters and every
+ * doodle are fully drawn here. The animation runs 0..181 at 30fps.
+ */
+const POSTER_FRAME = 90;
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+/**
+ * The BackWords logo: the old app's Lottie animation (spec 16 section 7).
+ *
+ * Renders straight away, on the server too, as a reserved box (no layout shift, no text
+ * flash) holding a screen-reader-only <h1> and an empty mount node. The player
+ * (lottie-web's light SVG build) and the animation JSON are then fetched client-side
+ * with dynamic import()s, so both ship as hashed /_next/static chunks and `/` stays
+ * static. Reduced motion is handled here in JS (the global CSS kill-switch cannot stop
+ * a JS-driven animation): the logo holds POSTER_FRAME and never plays.
+ * If either import fails, the <h1> becomes the visible wordmark instead.
  */
 export function Wordmark({ className }: WordmarkProps) {
-  return (
-    <div className={cx('relative flex flex-col items-center select-none', className)}>
-      <span
-        aria-hidden="true"
-        className="absolute -top-3 right-[6%] flex size-14 rotate-12 items-center justify-center rounded-full bg-rec text-rec-ink shadow-pop-sm motion-safe:animate-pop-in short:-top-2 short:size-11"
-      >
-        <RewindGlyph className="size-7 short:size-6" />
-      </span>
-      <h1 className="-rotate-3 font-display text-[clamp(3.5rem,min(22vw,13dvh),7.5rem)] font-bold leading-[0.9] tracking-tight text-accent drop-shadow-[0_6px_0_rgb(0_0_0_/_0.45)]">
-        Backtalk
-      </h1>
-      <p
-        aria-hidden="true"
-        className="-scale-x-100 -rotate-3 font-display text-[clamp(2rem,min(12vw,7dvh),4.25rem)] font-bold leading-none tracking-tight text-team-a/70"
-      >
-        Backtalk
-      </p>
-    </div>
-  );
-}
+  const mountRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
 
-export function RewindGlyph({ className }: { className?: string }) {
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    let anim: AnimationItem | null = null;
+    const query = window.matchMedia(REDUCED_MOTION);
+
+    const sync = () => {
+      if (!anim) return;
+      if (query.matches) anim.goToAndStop(POSTER_FRAME, true);
+      else anim.play();
+    };
+
+    Promise.all([import('lottie-web/build/player/lottie_light'), import('@/assets/brand/logo-animation.json')])
+      .then(([player, data]) => {
+        if (cancelled) return;
+        anim = player.default.loadAnimation({
+          container,
+          renderer: 'svg',
+          loop: true,
+          autoplay: !query.matches,
+          // lottie-web completes (mutates) the data it is given; hand it a private copy so
+          // a remount (back to Home, StrictMode) always starts from the pristine module.
+          animationData: JSON.parse(JSON.stringify(data.default)),
+          rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
+        });
+        anim.addEventListener('DOMLoaded', sync);
+        sync();
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+
+    query.addEventListener('change', sync);
+    return () => {
+      cancelled = true;
+      query.removeEventListener('change', sync);
+      anim?.destroy();
+      anim = null;
+    };
+  }, []);
+
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
-      <path d="M11 6.2v11.6a.8.8 0 0 1-1.25.66L2.6 13.1a1.3 1.3 0 0 1 0-2.2l7.15-5.36A.8.8 0 0 1 11 6.2Z" />
-      <path d="M21 6.2v11.6a.8.8 0 0 1-1.25.66L12.6 13.1a1.3 1.3 0 0 1 0-2.2l7.15-5.36A.8.8 0 0 1 21 6.2Z" />
-    </svg>
+    <div className={cx('flex w-full flex-col items-center select-none', className)}>
+      <div className="relative mx-auto flex aspect-[1179/858] h-[clamp(7.5rem,24dvh,14rem)] max-w-full items-center justify-center">
+        <h1 className={failed ? 'font-brand text-hero tracking-normal pr-[0.08em] text-ink' : 'sr-only'}>BackWords</h1>
+        <div ref={mountRef} aria-hidden="true" className={cx('absolute inset-0', failed && 'hidden')} />
+      </div>
+    </div>
   );
 }

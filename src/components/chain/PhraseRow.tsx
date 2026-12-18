@@ -5,7 +5,7 @@ import { Button, Card, cx } from '@/components/ui';
 
 export interface PhraseRowProps {
   text: string;
-  /** The idea text is showing (bigger, ink) rather than a question/prompt (muted). */
+  /** The idea text is showing (bigger, ink, the quote face) rather than a question/prompt (muted). */
   quoted: boolean;
   playing: boolean;
   disabled?: boolean;
@@ -25,8 +25,8 @@ export function PhraseRow({ text, quoted, playing, disabled, onTap }: PhraseRowP
       <p
         aria-live="polite"
         className={cx(
-          'line-clamp-2 min-w-0 flex-1 font-display leading-tight font-bold [overflow-wrap:anywhere]',
-          quoted ? 'text-lead text-ink' : 'text-body text-ink',
+          'line-clamp-2 min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]',
+          quoted ? 'font-quote text-lead tracking-normal text-ink' : 'font-display text-body font-bold text-muted',
         )}
       >
         {text}

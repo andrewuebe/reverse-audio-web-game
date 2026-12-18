@@ -18,11 +18,11 @@ const sizes = { title: 'text-title', hero: 'text-hero', mega: 'text-mega' } as c
 
 export function BigTitle({ children, as: Tag = 'h1', size = 'title', kicker, className }: BigTitleProps) {
   return (
-    <div className={cx('flex flex-col gap-2', className)}>
+    <div className={cx('flex max-w-full flex-col gap-2', className)}>
       {kicker != null && (
         <p className="font-display text-body font-semibold uppercase tracking-widest text-muted">{kicker}</p>
       )}
-      <Tag className={cx('font-display font-bold tracking-tight text-balance', sizes[size])}>{children}</Tag>
+      <Tag className={cx('font-brand tracking-normal pr-[0.08em] text-ink text-balance [overflow-wrap:anywhere]', sizes[size])}>{children}</Tag>
     </div>
   );
 }

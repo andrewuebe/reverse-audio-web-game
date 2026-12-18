@@ -39,12 +39,15 @@ function VerdictGlyph({ verdict }: { verdict: Verdict }) {
   );
 }
 
-// Verdict buttons stay solid semantic fills (spec 09 rule 5: they are the actions here).
+// Verdict buttons are solid *-fill stickers with navy labels (spec 16: they are this state's actions).
 const VERDICTS: Array<{ verdict: Verdict; label: string; className: string }> = [
-  { verdict: 'correct', label: 'Nailed it', className: 'bg-success' },
-  { verdict: 'close', label: 'Close', className: 'bg-warn' },
-  { verdict: 'miss', label: 'Nope', className: 'bg-danger' },
+  { verdict: 'correct', label: 'Nailed it', className: 'bg-success-fill' },
+  { verdict: 'close', label: 'Close', className: 'bg-warn-fill' },
+  { verdict: 'miss', label: 'Nope', className: 'bg-danger-fill' },
 ];
+
+// Replay grid buttons: tighter padding so the hue disc + "Backwards" stay on one line in a 156px cell.
+const REPLAY_BUTTON = 'min-h-14! tiny:min-h-12! px-2! gap-1.5!';
 
 function StepDots({ step }: { step: Step }) {
   return (
@@ -135,7 +138,7 @@ export default function RevealScreen() {
           🤔
         </p>
         <BigTitle size={heroSize}>{bName}, what’s the phrase?</BigTitle>
-        <p className="font-display text-title font-bold text-secondary">Say it out loud!</p>
+        <p className="font-brand text-title tracking-normal pr-[0.08em] text-secondary">Say it out loud!</p>
         <PlayButton
           buffer={clips.imitationReversed}
           label="Hear it flipped again"
@@ -162,7 +165,8 @@ export default function RevealScreen() {
             'flex min-h-0 flex-col items-center justify-center-safe gap-2 text-center tiny:gap-1 tiny:p-3',
             phrase ? 'flex-1' : 'shrink-0',
             'motion-safe:animate-[pop-in_220ms_ease-out_both] transition-shadow duration-150',
-            original.isPlaying && 'ring-4 ring-inset ring-secondary',
+            // ring-4! + shadow-pop: the ring and the sticker extrusion share box-shadow; this keeps both.
+            original.isPlaying && 'shadow-pop ring-4! ring-inset ring-secondary',
           )}
         >
           <p
@@ -175,7 +179,7 @@ export default function RevealScreen() {
             {original.isPlaying ? '🔊 Playing the original…' : phrase ? `${a} said` : 'The secret phrase'}
           </p>
           {phrase ? (
-            <p className={cx('font-display font-bold text-balance [overflow-wrap:anywhere]', phraseSize)}>
+            <p className={cx('font-quote text-balance [overflow-wrap:anywhere]', phraseSize)}>
               “{phrase}”
             </p>
           ) : (
@@ -196,23 +200,25 @@ export default function RevealScreen() {
           {a}, how did {b} do?
         </h2>
         <div className="grid shrink-0 grid-cols-2 gap-2" role="group" aria-label="Replay clips">
-          <PlayButton buffer={clips.original} label="Original" playingLabel="Original" size="md" className="min-h-14! tiny:min-h-12!" />
-          <PlayButton buffer={clips.reversed} label="Backwards" playingLabel="Backwards" size="md" className="min-h-14! tiny:min-h-12!" />
+          <PlayButton buffer={clips.original} label="Original" playingLabel="Original" hue="original" size="md" className={REPLAY_BUTTON} />
+          <PlayButton buffer={clips.reversed} label="Backwards" playingLabel="Backwards" hue="backwards" size="md" className={REPLAY_BUTTON} />
           <PlayButton
             buffer={clips.imitation}
             label="Copy"
             playingLabel="Copy"
             srLabel={`${b}’s copy`}
+            hue="copy"
             size="md"
-            className="min-h-14! tiny:min-h-12!"
+            className={REPLAY_BUTTON}
           />
           <PlayButton
             buffer={clips.imitationReversed}
             label="Flipped"
             playingLabel="Flipped"
             srLabel={`${b}’s copy, flipped back`}
+            hue="flipped"
             size="md"
-            className="min-h-14! tiny:min-h-12!"
+            className={REPLAY_BUTTON}
           />
         </div>
       </div>
@@ -225,8 +231,8 @@ export default function RevealScreen() {
             type="button"
             onClick={() => dispatch({ type: 'JUDGE', verdict })}
             className={cx(
-              'flex min-h-24 flex-col items-center justify-center gap-1 rounded-button font-display font-bold text-on-color shadow-pop short:min-h-22',
-              'transition-transform duration-100 active:translate-y-0.5 active:shadow-pop-sm',
+              'flex min-h-24 flex-col items-center justify-center gap-1 rounded-button font-display font-bold text-on-color sticker short:min-h-22',
+              'transition-[transform,box-shadow] duration-100 active:translate-y-0.5 active:shadow-pop-sm',
               className,
             )}
           >

@@ -64,12 +64,14 @@ export default function MicPrimerScreen() {
         <div
           aria-hidden="true"
           className={cx(
-            'flex shrink-0 items-center justify-center rounded-full shadow-pop motion-safe:animate-pop-in',
-            failed
-              ? 'size-24 bg-surface-2 text-warn short:size-18'
-              : 'size-32 border-2 border-stage-line bg-stage text-secondary motion-safe:animate-pulse-ring short:size-22',
+            'relative flex shrink-0 items-center justify-center rounded-full motion-safe:animate-pop-in',
+            failed ? 'size-24 border-2 border-warn bg-warn/15 text-warn short:size-18' : 'size-32 bg-stage sticker short:size-22',
           )}
         >
+          {/* The lavender pulse lives on its own layer: pulse-ring animates box-shadow, which would replace the sticker's extrusion. */}
+          {!failed && (
+            <span className="pointer-events-none absolute -inset-[3px] rounded-full text-secondary motion-safe:animate-pulse-ring" />
+          )}
           <span className={cx('leading-none', failed ? 'text-[3rem] short:text-[2.5rem]' : 'text-[4rem] short:text-[2.75rem]')}>
             {copy.emoji}
           </span>
@@ -85,7 +87,7 @@ export default function MicPrimerScreen() {
         </div>
 
         {!failed && (
-          <ul className="flex w-full flex-col gap-3 rounded-card bg-surface p-5 text-left short:gap-2 short:p-4">
+          <ul className="flex w-full flex-col gap-3 rounded-card border-2 border-line bg-surface-2 p-5 text-left short:gap-2 short:p-4">
             {PERKS.map((perk) => (
               <li key={perk.text} className="flex items-center gap-3 text-body">
                 <span aria-hidden="true" className="w-7 shrink-0 text-center text-[1.5rem] leading-none">
@@ -125,7 +127,7 @@ const COPY: Record<Exclude<Status, 'checking' | 'asking'>, { emoji: string; titl
   unsupported: {
     emoji: '🧭',
     title: 'This browser can’t use the mic',
-    body: 'Backtalk needs a secure (https) page in an up-to-date browser. Try opening it in Safari or Chrome.',
+    body: 'BackWords needs a secure (https) page in an up-to-date browser. Try opening it in Safari or Chrome.',
   },
   'no-device': {
     emoji: '🔌',

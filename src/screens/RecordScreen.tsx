@@ -85,7 +85,7 @@ export default function RecordScreen() {
       {prompt ? (
         <Card tone="raised" className="flex shrink-0 flex-col gap-1 tiny:p-3 motion-safe:animate-[pop-in_220ms_ease-out_both]">
           {take ? (
-            <p className="font-display text-lead font-bold text-balance">
+            <p className="font-quote text-lead text-balance">
               <span className="sr-only">Say this: </span>“{prompt}”
             </p>
           ) : (
@@ -101,7 +101,7 @@ export default function RecordScreen() {
                   ✕
                 </IconButton>
               </div>
-              <p className="line-clamp-3 font-display text-lead font-bold text-balance">“{prompt}”</p>
+              <p className="line-clamp-3 font-quote text-lead text-balance">“{prompt}”</p>
             </>
           )}
         </Card>

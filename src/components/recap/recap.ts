@@ -81,13 +81,13 @@ export interface ShareMetaText {
   text: string;
 }
 
-/** Filename `backtalk-{recorder}-{imitator}.wav` (slugified) + share sheet copy. */
+/** Filename `backwords-{recorder}-{imitator}.wav` (slugified) + share sheet copy. */
 export function shareMetaFor(recorderName: string | undefined, imitatorName: string | undefined): ShareMetaText {
   const a = recorderName?.trim() || 'Someone';
   const b = imitatorName?.trim() || 'their friend';
   return {
-    filename: `backtalk-${slugify(recorderName ?? '', 'recorder')}-${slugify(imitatorName ?? '', 'imitator')}.wav`,
-    title: `Backtalk: can you tell what ${a} said?`,
+    filename: `backwords-${slugify(recorderName ?? '', 'recorder')}-${slugify(imitatorName ?? '', 'imitator')}.wav`,
+    title: `BackWords: can you tell what ${a} said?`,
     text: `${a} said it, ${b} tried to say it backwards. Can you tell what ${a} said?`,
   };
 }

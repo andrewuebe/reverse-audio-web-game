@@ -1,4 +1,4 @@
-# Backtalk
+# BackWords
 
 A pass-the-phone party game: record a phrase, the next player hears it **backwards**, imitates the reversed sound, and the game plays their imitation backwards again. Funny garble ensues. Next.js PWA, no backend, everything stays on the phone.
 

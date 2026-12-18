@@ -51,7 +51,8 @@ function vibrate(ms: number) {
 
 /**
  * Huge press-and-hold record button: pointer capture, Space/Enter hold, ring countdown,
- * red while recording. Drives the `useRecorder()` object passed in.
+ * coral while recording. The face is a sticker disc (spec 16): navy outline + extrusion,
+ * which collapses while it is held down. Drives the `useRecorder()` object passed in.
  */
 export function HoldToRecordButton({
   recorder,
@@ -146,7 +147,7 @@ export function HoldToRecordButton({
     >
       {/* Countdown ring */}
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-        <circle cx="50" cy="50" r={R} fill="none" strokeWidth="6" className="stroke-line" />
+        <circle cx="50" cy="50" r={R} fill="none" strokeWidth="6" className="stroke-line-soft" />
         <circle
           cx="50"
           cy="50"
@@ -169,16 +170,18 @@ export function HoldToRecordButton({
       {/* Face */}
       <span
         className={cx(
-          'relative flex size-[84%] flex-col items-center justify-center gap-1 rounded-full font-display font-semibold leading-none',
-          'transition-[transform,background-color] duration-150',
+          'relative flex size-[82%] flex-col items-center justify-center gap-1 rounded-full font-sans font-bold leading-none',
+          'transition-[scale,translate,background-color,box-shadow] duration-150',
           recording
-            ? 'bg-rec text-rec-ink'
-            : busy
-              ? 'bg-surface text-muted'
-              : disabled
-                ? 'bg-surface text-muted'
-                : // Idle reads as "press me" without the accent: rec-tinted rim + rec mic badge.
-                  'border-2 border-rec/60 bg-surface-2 text-ink shadow-pop',
+            ? // Being held: the extrusion collapses and the face sinks with it.
+              'translate-y-[2px] border-[3px] border-navy bg-rec text-rec-ink shadow-pop-sm'
+            : disabled
+              ? // Locked: flat paper, no extrusion (same 3px border so the face never changes size).
+                'border-[3px] border-line bg-surface text-muted'
+              : busy || status === 'preparing'
+                ? 'bg-surface text-ink sticker'
+                : // Idle (and "try again"): soft coral sticker with a navy mic. Coral lives only here.
+                  'bg-rec-soft text-navy sticker',
           (held || recording) && 'scale-95',
         )}
       >
@@ -192,17 +195,9 @@ export function HoldToRecordButton({
         ) : (
           <>
             {busy || status === 'preparing' ? (
-              <SpinnerIcon className="size-12 short:size-10 motion-safe:animate-spin" />
+              <SpinnerIcon className="size-12 text-navy short:size-10 motion-safe:animate-spin" />
             ) : (
-              <span
-                aria-hidden="true"
-                className={cx(
-                  'grid size-14 shrink-0 place-items-center rounded-full short:size-12',
-                  disabled ? 'bg-line text-muted' : 'bg-rec text-rec-ink',
-                )}
-              >
-                <MicIcon className="size-8 short:size-7" />
-              </span>
+              <MicIcon className="size-12 shrink-0 short:size-10" />
             )}
             <span className="max-w-[80%] text-center text-lead">{label}</span>
           </>

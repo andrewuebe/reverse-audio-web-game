@@ -12,7 +12,7 @@ export interface LevelMeterProps {
   className?: string;
 }
 
-const toneClass = { rec: 'bg-rec', play: 'bg-play', muted: 'bg-line' } as const;
+const toneClass = { rec: 'bg-rec', play: 'bg-play', muted: 'bg-line-soft' } as const;
 
 /** Symmetric live bars driven by a 0–1 level. Decorative (aria-hidden). */
 export function LevelMeter({ level, tone = 'rec', bars = 15, className }: LevelMeterProps) {

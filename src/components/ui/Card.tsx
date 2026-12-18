@@ -12,8 +12,8 @@ export interface CardProps extends ComponentProps<'div'> {
 const tones: Record<CardTone, string> = {
   default: 'bg-surface text-ink',
   raised: 'bg-surface-2 text-ink border-2 border-line',
-  // Spotlight surface for big moments (spec 09). Prefer this over 'accent' for anything larger than a button.
-  stage: 'bg-stage text-ink border-2 border-stage-line',
+  // Spotlight surface for big moments (spec 16): tinted-sun paper as a sticker (navy outline + extrusion).
+  stage: 'bg-stage text-ink sticker',
   /** @deprecated spec 09: accent fills are reserved for the primary button. Use 'stage'. */
   accent: 'bg-accent text-accent-ink',
   rec: 'bg-rec text-rec-ink',

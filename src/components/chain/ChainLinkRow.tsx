@@ -17,7 +17,7 @@ export interface ChainLinkRowProps {
 
 /**
  * One link of the chain (RV3): 56px row with number, avatar, name, sub-label and a round
- * play button. The playing row gets the play ring and its button turns into a lilac Stop.
+ * play button. The playing row gets the lavender tint + border and its button turns into a lavender Stop.
  * The whole row is the tap target; the round button is its visual affordance.
  */
 export function ChainLinkRow({ position, name, sub, playing, disabled, onTap, ref }: ChainLinkRowProps) {
@@ -31,8 +31,9 @@ export function ChainLinkRow({ position, name, sub, playing, disabled, onTap, re
         onClick={onTap}
         className={cx(
           'flex h-14 w-full min-w-0 items-center gap-3 rounded-button border-2 pr-1.5 pl-3 text-left',
-          'transition-[transform,border-color,box-shadow] duration-150 active:translate-y-0.5 disabled:opacity-40',
-          playing ? 'border-play bg-surface-2 ring-2 ring-inset ring-play' : 'border-line bg-surface',
+          'transition-[transform,background-color,border-color] duration-150 active:translate-y-0.5 disabled:opacity-40',
+          // The idle border is transparent so the playing border does not shift the row.
+          playing ? 'border-secondary bg-secondary/15' : 'border-transparent bg-surface',
         )}
       >
         <span aria-hidden="true" className="w-5 shrink-0 text-center font-display text-body font-bold text-muted">
@@ -41,13 +42,14 @@ export function ChainLinkRow({ position, name, sub, playing, disabled, onTap, re
         <Avatar name={name} size="sm" className="size-9!" />
         <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
           <span className="min-w-0 truncate font-display text-body font-bold">{name}</span>
-          <span className="shrink-0 text-note text-muted">· {sub}</span>
+          {/* Ink while playing: muted sits right at 4.5:1 on the lavender tint. */}
+          <span className={cx('shrink-0 text-note', playing ? 'text-ink' : 'text-muted')}>· {sub}</span>
         </span>
         <span
           aria-hidden="true"
           className={cx(
             'inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2',
-            playing ? 'border-play bg-play text-play-ink' : 'border-line bg-surface-2 text-ink',
+            playing ? 'border-play bg-play text-play-ink' : 'border-line bg-bg text-ink',
           )}
         >
           {playing ? <StopIcon className="size-5" /> : <PlayIcon className="size-5" />}

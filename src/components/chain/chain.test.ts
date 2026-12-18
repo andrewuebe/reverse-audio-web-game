@@ -73,8 +73,8 @@ describe('phraseRowText', () => {
 describe('chainShareMeta', () => {
   it('uses the chain filename and a chain title', () => {
     const meta = chainShareMeta('Ana', 'Zoë');
-    expect(meta.filename).toBe('backtalk-chain-ana-zoe.wav');
-    expect(meta.title).toBe('Backtalk chain');
+    expect(meta.filename).toBe('backwords-chain-ana-zoe.wav');
+    expect(meta.title).toBe('BackWords chain');
     expect(meta.text).toContain('Ana → … → Zoë');
   });
 });

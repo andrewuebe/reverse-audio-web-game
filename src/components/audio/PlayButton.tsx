@@ -5,6 +5,17 @@ import { usePlayback, type PlaybackEndReason } from '@/audio';
 import { Button, cx } from '@/components/ui';
 import { PlayIcon, StopIcon } from './icons';
 
+/** Which of a turn's four clips this button plays (spec 16): colours the idle icon disc. */
+export type PlayButtonHue = 'original' | 'backwards' | 'copy' | 'flipped';
+
+// Literal class strings so Tailwind can see them.
+const HUE_DISC: Record<PlayButtonHue, string> = {
+  original: 'bg-clip-original',
+  backwards: 'bg-clip-backwards',
+  copy: 'bg-clip-copy',
+  flipped: 'bg-clip-flipped',
+};
+
 export interface PlayButtonProps {
   /** Clip to play. Missing buffer = disabled. */
   buffer: AudioBuffer | null | undefined;
@@ -19,12 +30,17 @@ export interface PlayButtonProps {
   onEnded?: (reason: PlaybackEndReason) => void;
   /** Play once on mount (e.g. reveal step). */
   autoPlay?: boolean;
-  /** Idle look (default `secondary`); playing always uses the `play` (lilac) colour, never the accent. */
+  /** Idle look (default `secondary`); playing always uses the `play` (lavender) colour, never the accent. */
   variant?: 'primary' | 'secondary';
   /** md = 48px (in-card / compact grids), lg = 56px, xl = 72px (64px on short viewports). */
   size?: 'md' | 'lg' | 'xl';
   /** Fuller accessible name when the visible label is abbreviated (e.g. "Copy" → "Sam’s copy"). */
   srLabel?: string;
+  /**
+   * Clip identity. When set and idle, the play icon sits in a small disc in that clip's
+   * colour (navy glyph). No effect while playing or when omitted.
+   */
+  hue?: PlayButtonHue;
   block?: boolean;
   className?: string;
 }
@@ -41,6 +57,7 @@ export function PlayButton({
   variant = 'secondary',
   size = 'lg',
   srLabel,
+  hue,
   block,
   className,
 }: PlayButtonProps) {
@@ -89,14 +106,24 @@ export function PlayButton({
 
   return (
     <Button
-      // Playing never borrows the primary look: lilac fill + stop icon + label + progress bar.
+      // Playing never borrows the primary look: lavender slab + stop icon + label + progress bar.
       variant={isPlaying ? 'secondary' : variant}
       size={size}
       block={block}
       disabled={disabled || !buffer}
       onClick={onClick}
       aria-label={isPlaying ? `Stop: ${name}` : name}
-      icon={isPlaying ? <StopIcon className={iconClass} /> : <PlayIcon className={iconClass} />}
+      icon={
+        isPlaying ? (
+          <StopIcon className={iconClass} />
+        ) : hue ? (
+          <span className={cx('flex size-7 items-center justify-center rounded-full text-navy', HUE_DISC[hue])}>
+            <PlayIcon className="size-4" />
+          </span>
+        ) : (
+          <PlayIcon className={iconClass} />
+        )
+      }
       className={cx(
         'relative overflow-hidden whitespace-nowrap',
         isPlaying && 'border-play! bg-play! text-play-ink!',

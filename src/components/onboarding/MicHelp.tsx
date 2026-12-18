@@ -46,7 +46,7 @@ export function DeniedHelp({ platform }: { platform: HelpPlatform }) {
       </Card>
       {others.map((p) => (
         <details key={p} className="group rounded-card bg-surface">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-display text-body font-semibold text-muted [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-display text-body font-semibold text-secondary [&::-webkit-details-marker]:hidden">
             {PLATFORM_LABELS[p]}
             <span aria-hidden="true" className="transition-transform group-open:rotate-180">
               ▾

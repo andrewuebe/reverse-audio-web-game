@@ -1,14 +1,24 @@
 @import "tailwindcss";
 
 /*
- * Backtalk design tokens (T9, revised by spec 09): dark "party at night".
- * Colour roles (see docs/specs/09-design-pass.md):
- *   accent    = the thing to tap next (primary action fill); tiny highlights only otherwise
- *   secondary = lilac: selection, active step, "playing", informational highlights
- *   stage     = deep violet spotlight surface for big moments (pass cover, reveal, winner)
- *   rec / success / warn / danger = meaning only; large areas use tints, not fills
- * Use the generated utilities (bg-surface, text-ink, bg-rec, text-title,
- * rounded-card, ...) — never raw hex in screens.
+ * BackWords design tokens (spec 16, docs/specs/16-backwords-art-direction.md):
+ * warm paper, slate ink, earthy slabs and a few comic stickers. Light only.
+ * Colour roles:
+ *   bg / surface / surface-2    = cream page / darker paper / lighter paper (always bordered)
+ *   ink / muted                 = slate text; muted is also the outlined-button border
+ *   line / line-soft            = control + raised-card borders / decorative hairlines and tracks
+ *   navy                        = sticker outline + extrusion, focus ring, text on light/mid fills
+ *   accent (terracotta)         = the thing to tap next: ONE primary slab per screen state
+ *   secondary / play (lavender) = selected, active step, audio is playing
+ *   rec / rec-soft (coral)      = the record control and its status, nothing else
+ *   stage (tinted sun)          = spotlight surface for big moments
+ *   success / warn / danger     = text, borders and /15 tints; solid fills use *-fill + on-color
+ *   team-*, avatar-*, clip-*    = identity only
+ * White labels on deep fills, navy (on-color) on light/mid fills. No gradients, blurs or
+ * soft shadows; the only depth is the `sticker` / `sticker-sm` utility (rationed, spec 16
+ * section 4). Use the generated utilities (bg-surface, text-ink, bg-rec, text-title,
+ * rounded-card, font-brand, sticker, ...): never raw hex in screens.
+ * Layout rules for short viewports are still spec 09 section 3.
  */
 
 /* Short-viewport variants: iPhone Safari with toolbars is ~390x660, small Androids ~360x600. */
@@ -16,56 +26,71 @@
 @custom-variant tiny (@media (max-height: 620px));
 
 @theme {
-  /* Surfaces & text */
-  --color-bg: #140c2b; /* page background */
-  --color-surface: #221641; /* cards, sheets */
-  --color-surface-2: #2f2057; /* raised / pressed surface, inputs */
-  --color-line: #46357d; /* borders, dividers */
-  --color-ink: #fff8ec; /* primary text */
-  --color-muted: #b9abdb; /* secondary text */
+  /* Surfaces, text, lines */
+  --color-bg: #F9F5EE; /* page (cream paper) */
+  --color-surface: #F1EADC; /* default card, hover fill, neutral pill (darker paper) */
+  --color-surface-2: #FFFDF8; /* raised card, inputs (lighter paper; always with a border) */
+  --color-line: #6B85A3; /* borders of controls and raised cards */
+  --color-line-soft: #D3DCE6; /* hairline dividers, meter/waveform/ring tracks (decorative only) */
+  --color-ink: #2E3C4D; /* primary text */
+  --color-muted: #4F6582; /* secondary text, outlined-button border */
+  --color-navy: #1F2833; /* sticker outline + extrusion, focus ring, text on light/mid fills */
+  --color-sun: #FCB63B; /* logo yellow: decorative highlights, confetti */
 
-  /* Accent = primary action. Rationed: one accent fill per screen (the primary button). */
-  --color-accent: #b4ea4a;
-  --color-accent-ink: #140c2b;
+  /* Accent = primary action (terracotta). Rationed: one accent slab per screen state. */
+  --color-accent: #C7471B;
+  --color-accent-ink: #FFFFFF;
+  --color-accent-press: #A83D18; /* pressed primary */
 
-  /* Secondary = lilac. Selection, active step, playback, informational highlights. */
-  --color-secondary: #b9a5ff;
-  --color-secondary-ink: #140c2b;
+  /* Secondary = lavender. Selected, active step, key words, featured borders. */
+  --color-secondary: #7A5694;
+  --color-secondary-ink: #FFFFFF;
+  --color-secondary-soft: #E6DDE1; /* opaque secondary/15 on paper, for tints that sit on stage */
 
-  /* Stage = spotlight surface for big moments (ink / muted / secondary text all pass AA on it). */
-  --color-stage: #3d2794;
-  --color-stage-line: #5b43c4; /* border / inner ring on stage surfaces */
+  /* Stage = spotlight surface for big moments (ink / muted / secondary text pass AA on it). */
+  --color-stage: #FDEBC4;
+  --color-stage-line: #1F2833; /* = navy */
 
-  /* Audio states: recording = red, playing = secondary lilac, idle = neutral (surface/muted) */
-  --color-rec: #ff4d5e;
-  --color-rec-ink: #ffffff;
-  --color-play: #b9a5ff;
-  --color-play-ink: #140c2b;
+  /* Audio states: recording = coral, playing = lavender (= secondary), idle = neutral */
+  --color-rec: #CC3B25; /* recording only: fill, ring, countdown */
+  --color-rec-ink: #FFFFFF;
+  --color-rec-soft: #EB6F5C; /* idle hold-to-record face (navy on it) */
+  --color-play: #7A5694;
+  --color-play-ink: #FFFFFF;
 
-  /* Verdicts */
-  --color-success: #3ddc84; /* correct */
-  --color-warn: #ffb020; /* close */
-  --color-danger: #ff6b6b; /* miss / destructive */
-  --color-on-color: #140c2b; /* text on success/warn/danger fills */
+  /* Verdicts: text / border / tint safe. Solid fills use the *-fill tokens with on-color. */
+  --color-success: #4A6D3C; /* correct */
+  --color-warn: #8F5B00; /* close */
+  --color-danger: #B33A28; /* miss / destructive */
+  --color-success-fill: #7AA866;
+  --color-warn-fill: #FCB63B;
+  --color-danger-fill: #EB6F5C;
+  --color-on-color: #1F2833; /* text on *-fill, team and avatar colours */
 
-  /* Teams */
-  --color-team-a: #ff7ac6;
-  --color-team-b: #4dd8ff;
+  /* Teams (identity only) */
+  --color-team-a: #ED8A65;
+  --color-team-b: #859DB9;
 
-  /* Avatar palette (Avatar picks one deterministically from the name) */
-  --color-avatar-1: #ff7ac6;
-  --color-avatar-2: #4dd8ff;
-  --color-avatar-3: #ffb020;
-  --color-avatar-4: #3ddc84;
-  --color-avatar-5: #a98bff;
-  --color-avatar-6: #ff8a4d;
-  --color-avatar-7: #f4e04d; /* was the accent lime: avatars must never read as an action */
-  --color-avatar-8: #ff5d7a;
+  /* Avatar palette (identity only; Avatar picks one deterministically from the name) */
+  --color-avatar-1: #F19181;
+  --color-avatar-2: #859DB9;
+  --color-avatar-3: #FCB63B;
+  --color-avatar-4: #97BB85;
+  --color-avatar-5: #AF93C7;
+  --color-avatar-6: #ED8A65;
+  --color-avatar-7: #7FB5B0;
+  --color-avatar-8: #C9B79C;
+
+  /* Clip identity dots (PlayButton `hue`, recap chips, chain tiles) */
+  --color-clip-original: #7AA866; /* the original, forwards */
+  --color-clip-backwards: #9775B3; /* the original, reversed */
+  --color-clip-copy: #EB6F5C; /* the imitation as recorded */
+  --color-clip-flipped: #E66B3F; /* the imitation flipped back */
 
   /* Radii */
-  --radius-button: 1.25rem;
-  --radius-card: 1.75rem;
-  --radius-sheet: 2rem;
+  --radius-button: 1rem;
+  --radius-card: 1.5rem;
+  --radius-sheet: 1.75rem;
 
   /*
    * Type scale (arm's-length readable; body >= 18px). Display sizes are fluid on
@@ -81,13 +106,13 @@
   --text-title: clamp(1.75rem, 5.4dvh, 2.5rem);
   --text-title--line-height: 1.08;
   --text-hero: clamp(2.25rem, 7.2dvh, 3.75rem);
-  --text-hero--line-height: 0.98;
+  --text-hero--line-height: 1; /* the Estiana oblique needs the full line */
   --text-mega: clamp(3.5rem, 11.5dvh, 6rem);
   --text-mega--line-height: 0.9;
 
-  /* Chunky "pressable" shadow */
-  --shadow-pop: 0 6px 0 0 rgb(0 0 0 / 0.45);
-  --shadow-pop-sm: 0 3px 0 0 rgb(0 0 0 / 0.45);
+  /* Sticker extrusion: hard navy offset straight down (4px survives Screen's short:py-1 clip) */
+  --shadow-pop: 0 4px 0 0 #1F2833;
+  --shadow-pop-sm: 0 2px 0 0 #1F2833; /* pressed sticker */
 
   /* Motion */
   --animate-pulse-ring: pulse-ring 1.2s ease-out infinite;
@@ -108,10 +133,32 @@
   }
 }
 
-/* Fonts come from next/font CSS variables set on <html> in layout.tsx */
+/*
+ * Fonts come from next/font CSS variables set on <html> in layout.tsx.
+ * Roboto is the UI face (sans AND display). Estiana is opt-in through two utilities:
+ * font-brand (Bold Oblique, the "moment" voice) and font-quote (Regular, the "what was
+ * actually said" voice). Repointing those two variables at Roboto removes Estiana.
+ */
 @theme inline {
-  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
-  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-display: var(--font-roboto), system-ui, sans-serif;
+  --font-brand: var(--font-estiana-bold), var(--font-roboto), system-ui, sans-serif;
+  --font-quote: var(--font-estiana), var(--font-roboto), system-ui, sans-serif;
+}
+
+/* Stickers (spec 16 section 4): navy outline + hard navy extrusion. Rationed; see the list there. */
+/* They set --tw-shadow and the composed box-shadow, so ring-* and shadow-pop-sm stack with them. */
+@utility sticker {
+  border: 3px solid var(--color-navy);
+  --tw-shadow: var(--shadow-pop);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow), var(--tw-shadow);
+}
+@utility sticker-sm {
+  border: 2px solid var(--color-navy);
+  --tw-shadow: var(--shadow-pop-sm);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow), var(--tw-shadow);
 }
 
 /* Safe-area helpers: pt-safe, pb-safe, px-safe */
@@ -128,7 +175,7 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     background: var(--color-bg);
     touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
@@ -160,7 +207,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-navy);
     outline-offset: 3px;
   }
 

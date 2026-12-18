@@ -130,9 +130,9 @@ describe('buildSequenceClip', () => {
 
 describe('chainShareFilename', () => {
   it('builds a slugified chain filename with fallbacks', () => {
-    expect(chainShareFilename('Zoë', 'Bob!')).toBe('backtalk-chain-zoe-bob.wav');
-    expect(chainShareFilename('🎉', null)).toBe('backtalk-chain-starter-last.wav');
-    expect(chainShareFilename(undefined, '  Player 8 ')).toBe('backtalk-chain-starter-player-8.wav');
+    expect(chainShareFilename('Zoë', 'Bob!')).toBe('backwords-chain-zoe-bob.wav');
+    expect(chainShareFilename('🎉', null)).toBe('backwords-chain-starter-last.wav');
+    expect(chainShareFilename(undefined, '  Player 8 ')).toBe('backwords-chain-starter-player-8.wav');
   });
 });
 

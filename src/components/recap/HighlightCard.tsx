@@ -18,6 +18,14 @@ const CHIP_LABELS: Record<ClipKind, string> = {
   imitationReversed: 'Flipped',
 };
 
+// Clip identity dots (spec 16), same hues as Reveal's replay grid. Literal class strings for Tailwind.
+const CHIP_DOTS: Record<ClipKind, string> = {
+  original: 'bg-clip-original',
+  reversed: 'bg-clip-backwards',
+  imitation: 'bg-clip-copy',
+  imitationReversed: 'bg-clip-flipped',
+};
+
 export interface HighlightCardProps {
   highlight: Highlight;
   clips: Partial<Record<ClipKind, AudioBuffer>>;
@@ -90,7 +98,7 @@ export function HighlightCard({
       aria-label={`${recorderName} to ${imitatorName}${featured ? ', clip of the game' : ''}`}
       className={cx(
         'flex flex-col gap-3 rounded-card p-5 short:p-4',
-        featured ? 'border-2 border-stage-line bg-stage shadow-pop' : 'border-2 border-line bg-surface',
+        featured ? 'bg-stage sticker' : 'border-2 border-line bg-surface-2',
       )}
     >
       {featured && (
@@ -121,7 +129,7 @@ export function HighlightCard({
       {items.length > 0 ? (
         <>
           <div className="grid grid-cols-2 gap-2">
-            {items.map((clip, i) => {
+            {items.map((clip) => {
               const on = isMine && reel.active?.kind === clip.kind;
               return (
                 <button
@@ -131,7 +139,7 @@ export function HighlightCard({
                   aria-label={on ? `Stop: ${CLIP_LABELS[clip.kind]}` : `Play: ${CLIP_LABELS[clip.kind]}`}
                   onClick={() => (on ? reel.stop() : reel.playClip(turn.index, clip))}
                   className={cx(
-                    'flex min-h-14 min-w-0 items-center gap-1.5 rounded-button px-2.5 text-left font-display text-body font-semibold leading-tight',
+                    'flex min-h-12 min-w-0 items-center gap-1.5 rounded-button px-1.5 text-left font-display text-body font-semibold leading-tight tracking-tight',
                     'transition-[transform,background-color] duration-100 active:translate-y-0.5',
                     on
                       ? 'border-2 border-play bg-play text-play-ink motion-safe:animate-[pop-in_220ms_ease-out_both]'
@@ -141,11 +149,11 @@ export function HighlightCard({
                   <span
                     aria-hidden="true"
                     className={cx(
-                      'inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-                      on ? 'bg-play-ink text-play' : 'bg-surface-2 text-muted',
+                      'inline-flex size-6 shrink-0 items-center justify-center rounded-full',
+                      on ? 'bg-play-ink text-play' : cx(CHIP_DOTS[clip.kind], 'text-navy'),
                     )}
                   >
-                    {on ? <StopIcon className="size-3" /> : i + 1}
+                    {on ? <StopIcon className="size-3" /> : <PlayIcon className="size-3" />}
                   </span>
                   <span className="min-w-0 truncate">{CHIP_LABELS[clip.kind]}</span>
                 </button>

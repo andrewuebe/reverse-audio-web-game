@@ -48,7 +48,7 @@ export function WinnerBanner({ winners, className }: WinnerBannerProps) {
     <section
       aria-live="polite"
       className={cx(
-        'relative overflow-hidden rounded-card border-2 border-stage-line bg-stage px-5 py-5 text-center text-ink shadow-pop short:px-4 short:py-4',
+        'relative overflow-hidden rounded-card bg-stage px-5 py-5 text-center text-ink sticker short:px-4 short:py-4',
         'motion-safe:animate-[pop-in_220ms_ease-out_both]',
         className,
       )}
@@ -67,7 +67,7 @@ export function WinnerBanner({ winners, className }: WinnerBannerProps) {
         {/* The crown is the screen’s one accent highlight besides the Play again button. */}
         <CrownIcon className="size-12 text-accent short:size-10" />
         <p className="font-display text-note font-semibold uppercase tracking-widest text-muted">Final scores</p>
-        <h1 className="font-display text-hero font-bold tracking-tight text-balance break-words">{title}</h1>
+        <h1 className="font-brand text-hero tracking-normal pr-[0.08em] text-ink text-balance break-words">{title}</h1>
         <p className="font-display text-lead font-semibold text-balance text-secondary">{subtitle}</p>
       </div>
     </section>

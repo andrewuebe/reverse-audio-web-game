@@ -10,7 +10,7 @@ export interface WaveformProps {
   bars?: number;
   /** 0–1: bars before this point are highlighted (playback progress). */
   progress?: number;
-  /** Highlight colour for played bars (default `play` = lilac). Accent is reserved for the primary button. */
+  /** Highlight colour for played bars (default `play` = lavender). Accent is reserved for the primary button. */
   tone?: 'play' | 'rec';
   className?: string;
 }
@@ -33,7 +33,7 @@ export function Waveform({ buffer, bars = 40, progress = 0, tone = 'play', class
       {Array.from(peaks, (v, i) => (
         <span
           key={i}
-          className={cx('min-w-[2px] flex-1 rounded-full', i / peaks.length < progress ? toneClass[tone] : 'bg-line')}
+          className={cx('min-w-[2px] flex-1 rounded-full', i / peaks.length < progress ? toneClass[tone] : 'bg-line-soft')}
           style={{ height: `${Math.max(8, Math.round(v * 100))}%` }}
         />
       ))}

@@ -18,7 +18,7 @@ import { Avatar, Button, Screen, cx } from '@/components/ui';
 import { Confetti, TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
 import { rankScores } from '@/components/recap';
 
-// Verdict colour as a tint on the big splash (spec 09 rule 5); title and "+N" carry the colour, text stays ink.
+// Verdict colour as a tint on the big splash (spec 16 rule 4); title and "+N" carry the colour, text stays ink.
 const SPLASH: Record<Verdict, { emoji: string; title: string; card: string; text: string }> = {
   correct: { emoji: '🎉', title: 'Nailed it!', card: 'bg-success/15 border-success', text: 'text-success' },
   close: { emoji: '🤏', title: 'So close!', card: 'bg-warn/15 border-warn', text: 'text-warn' },
@@ -78,7 +78,7 @@ export default function TurnResultScreen() {
           <span aria-hidden="true" className="text-[4rem] leading-none short:text-[3.5rem]">
             {splash.emoji}
           </span>
-          <h1 className={cx('font-display text-hero font-bold tracking-tight', splash.text)}>{splash.title}</h1>
+          <h1 className={cx('font-brand text-hero tracking-normal pr-[0.08em]', splash.text)}>{splash.title}</h1>
         </div>
         <div className="flex flex-col items-center text-center font-display text-lead font-semibold">
           {awards.length > 0 ? (

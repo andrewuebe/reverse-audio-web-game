@@ -48,7 +48,7 @@ export function phraseRowText(
 export function chainShareMeta(starter: string, last: string): ShareMeta {
   return {
     filename: chainShareFilename(starter, last),
-    title: 'Backtalk chain',
+    title: 'BackWords chain',
     text: `${starter} → … → ${last}: how far did it drift? 🦜`,
   };
 }

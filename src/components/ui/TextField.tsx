@@ -18,7 +18,7 @@ export function TextField({ label, hideLabel, hint, error, id, className, ...res
 
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
-      <label htmlFor={inputId} className={cx('font-display text-body font-semibold text-muted', hideLabel && 'sr-only')}>
+      <label htmlFor={inputId} className={cx('font-sans text-body font-bold text-muted', hideLabel && 'sr-only')}>
         {label}
       </label>
       <input

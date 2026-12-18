@@ -21,30 +21,30 @@ interface Step {
 /*
  * Copy is sized to fit without scrolling at 390x660 and 360x600 (spec 09):
  * step bodies stay on one line at 360px wide except the last (two lines).
- * Step 4's icon is secondary, never accent: "Got it!" is the sheet's one accent.
+ * Step icons are paper discs (step 4 a lavender tint): "Got it!" is the sheet's one accent (spec 16).
  */
 const CLASSIC_STEPS: Step[] = [
-  { emoji: '🎙️', title: 'Record', body: 'Say something silly.', tone: 'bg-rec text-rec-ink' },
-  { emoji: '📱', title: 'Pass', body: 'Hand it over. No peeking!', tone: 'bg-team-b text-on-color' },
-  { emoji: '🦜', title: 'Imitate', body: 'Copy the backwards clip.', tone: 'bg-team-a text-on-color' },
+  { emoji: '🎙️', title: 'Record', body: 'Say something silly.', tone: 'bg-surface' },
+  { emoji: '📱', title: 'Pass', body: 'Hand it over. No peeking!', tone: 'bg-surface' },
+  { emoji: '🦜', title: 'Imitate', body: 'Copy the backwards clip.', tone: 'bg-surface' },
   {
     emoji: '🔄',
     title: 'Reveal',
     body: 'Your copy gets flipped. Guess what it said!',
-    tone: 'bg-secondary text-secondary-ink',
+    tone: 'bg-secondary/15',
   },
 ];
 
 /* Chain copy: UX-SPEC "How Chain works". */
 const CHAIN_STEPS: Step[] = [
-  { emoji: '🎙️', title: 'Start', body: 'Player 1 secretly says something silly.', tone: 'bg-rec text-rec-ink' },
-  { emoji: '🔄', title: 'Copy', body: 'Player 2 hears it backwards and copies the sound.', tone: 'bg-team-a text-on-color' },
-  { emoji: '📱', title: 'Pass it on', body: 'Everyone after copies the player before them.', tone: 'bg-team-b text-on-color' },
+  { emoji: '🎙️', title: 'Start', body: 'Player 1 secretly says something silly.', tone: 'bg-surface' },
+  { emoji: '🔄', title: 'Copy', body: 'Player 2 hears it backwards and copies the sound.', tone: 'bg-surface' },
+  { emoji: '📱', title: 'Pass it on', body: 'Everyone after copies the player before them.', tone: 'bg-surface' },
   {
     emoji: '🎉',
     title: 'Reveal',
     body: 'Hear where it started and where it ended up.',
-    tone: 'bg-secondary text-secondary-ink',
+    tone: 'bg-secondary/15',
   },
 ];
 
@@ -56,7 +56,7 @@ const CHAIN_STEPS: Step[] = [
 const COMPACT = {
   list: 'short:gap-2',
   body: 'short:leading-snug tiny:leading-tight',
-  note: 'short:py-2 short:leading-snug tiny:mt-2',
+  note: 'short:py-1.5 short:leading-snug tiny:mt-2', // 2px less than before: the note card now has a 2px border
 };
 
 const CONTENT: Record<GameFormat, { title: string; steps: Step[]; note: ReactNode; compact?: typeof COMPACT }> = {
@@ -98,7 +98,7 @@ export function HowItWorksSheet({ open, onClose, format = 'classic' }: HowItWork
             <span
               aria-hidden="true"
               className={cx(
-                'mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-2xl text-[1.625rem] leading-none shadow-pop-sm short:size-11 short:text-[1.5rem]',
+                'mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full text-[1.625rem] leading-none short:size-11 short:text-[1.5rem]',
                 i % 2 === 0 ? '-rotate-3' : 'rotate-3',
                 step.tone,
               )}
@@ -114,7 +114,7 @@ export function HowItWorksSheet({ open, onClose, format = 'classic' }: HowItWork
           </li>
         ))}
       </ol>
-      <p className={cx('mt-4 rounded-card bg-surface-2 px-4 py-3 text-body text-ink short:mt-3', compact?.note)}>{note}</p>
+      <p className={cx('mt-4 rounded-card border-2 border-line bg-surface-2 px-4 py-2.5 text-body text-ink short:mt-3', compact?.note)}>{note}</p>
     </Sheet>
   );
 }

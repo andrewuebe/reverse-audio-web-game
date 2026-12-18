@@ -26,7 +26,7 @@ export function Scoreboard({ scores, topPoints, className }: ScoreboardProps) {
             key={row.id}
             className={cx(
               'flex min-h-16 items-center gap-3 rounded-card px-4 py-2 short:min-h-14',
-              winner ? 'border-2 border-secondary bg-surface-2' : 'bg-surface',
+              winner ? 'border-2 border-secondary bg-secondary/15' : 'bg-surface',
             )}
           >
             <span className="w-8 shrink-0 text-center font-display text-lead font-bold text-muted">{rank}</span>

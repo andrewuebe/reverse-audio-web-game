@@ -19,7 +19,7 @@ export interface ShareClipParts {
 }
 
 export interface ShareMeta {
-  /** e.g. `backtalk-ana-ben.wav` (use `slugify` for the names). */
+  /** e.g. `backwords-ana-ben.wav` (use `slugify` for the names). */
   filename: string;
   title?: string;
   text?: string;
@@ -63,9 +63,9 @@ export function buildShareClip(parts: ShareClipParts, opts: ShareClipOptions = {
   return buildSequenceClip(ORDER.map((k) => parts[k]), opts);
 }
 
-/** Pure: Chain share filename, `backtalk-chain-{starter}-{last}.wav` (slugified). */
+/** Pure: Chain share filename, `backwords-chain-{starter}-{last}.wav` (slugified). */
 export function chainShareFilename(starterName: string | null | undefined, lastName: string | null | undefined): string {
-  return `backtalk-chain-${slugify(starterName ?? '', 'starter')}-${slugify(lastName ?? '', 'last')}.wav`;
+  return `backwords-chain-${slugify(starterName ?? '', 'starter')}-${slugify(lastName ?? '', 'last')}.wav`;
 }
 
 /** Pure: lowercase ASCII slug for filenames ("Zoë & Bob!" → "zoe-bob"). */
