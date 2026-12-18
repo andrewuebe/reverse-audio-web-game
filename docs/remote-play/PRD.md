@@ -51,7 +51,7 @@ Every visit after the first serve has the same shape: **hear how they did on you
 - **CO2** After the first listen: "Copy it as closely as you can. Then we flip yours back." The browser mic prompt appears on the first hold of the record button, with one line of primer copy above it.
 - **CO3** Listens are unlimited. Retakes are unlimited and the copier may play back their own take forwards. They cannot hear their own take reversed, or the original forwards, before sending.
 - **CO4** Send is final: one copy per round, no undo. The upload notice appears here the first time.
-- **CO5** If the microphone is unavailable (some in-app browsers): "Open in Safari/Chrome to record" with a Copy link button. Listening still works and nothing has been claimed.
+- **CO5** If the microphone is unavailable (some in-app browsers): "Open in Safari/Chrome to record" with a Copy link button. Listening still works and nothing has been claimed. If the request is refused with no browser prompt (R0 finding: on iPhone, a browser app whose Microphone switch is off in iOS Settings refuses silently), show the fix instead: "Turn on the microphone for this browser: Settings → Apps → [browser] → Microphone, then reload." Detect it as a `denied` result that arrives while the permission state still reads `prompt`.
 - **CO6** Three taps and one permission prompt from link to payoff: Play, hold to record, Send.
 - *QA:* a link preview fetch and a human who only listens leave server state unchanged. A copier's view of a round never exposes a control for the forward original before their copy is accepted.
 
