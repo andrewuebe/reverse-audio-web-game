@@ -24,6 +24,10 @@
 
 The status column is maintained by the orchestrator session. All packages were completed on 2026-12-13; the orchestrator then re-ran typecheck, lint, tests and the production build, and played a full 2-player quick-play game through to the recap and "Play again" in a browser with `?fakemic=1` (no console errors).
 
+## Remote play (Back & Forth), planned
+
+Approved by the owner on 2026-12-18; not built. The first package is the R0 real-device spike. Requirements, technical design and work packages: [remote-play/PRD.md](remote-play/PRD.md). Owner's brief: [remote-play/BRIEF.md](remote-play/BRIEF.md). Specialist papers: [remote-play/discussion/](remote-play/discussion/).
+
 ## Chain format work packages
 
 Planned and built on 2026-12-14; integration and QA results in [QA-REPORT.md](QA-REPORT.md#chain-format-spec-15). Requirements: [chain-mode/PRD.md](chain-mode/PRD.md). Copy and layout: [chain-mode/UX-SPEC.md](chain-mode/UX-SPEC.md). Engine contract: [ARCHITECTURE.md](ARCHITECTURE.md#chain-format).
