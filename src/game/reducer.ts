@@ -147,7 +147,9 @@ export function gameReducer(state: GameState, action: EngineAction): GameState {
 
     case 'LISTEN_USED': {
       const turn = state.turns[state.currentTurn];
-      if (phase !== 'imitate' || !turn || turn.listensUsed >= MAX_LISTENS) return state;
+      if (phase !== 'imitate' || !turn) return state;
+      // The cap is opt-in (P26): without `limitListens`, listens are only counted.
+      if (state.settings?.limitListens === true && turn.listensUsed >= MAX_LISTENS) return state;
       return updateTurn(state, (t) => ({ ...t, listensUsed: t.listensUsed + 1 }));
     }
 

@@ -113,6 +113,14 @@ export function setRounds(draft: GameSettings, rounds: number): GameSettings {
   return { ...draft, rounds };
 }
 
+/** Turn the 3-listens cap on or off (P26). Off removes the key, so stored settings stay minimal. */
+export function setLimitListens(draft: GameSettings, on: boolean): GameSettings {
+  const next = { ...draft };
+  if (on) next.limitListens = true;
+  else delete next.limitListens;
+  return next;
+}
+
 /**
  * "6 turns · about 6 min" (≈1 min per turn). One short line for the sticky footer
  * (spec 09); non-breaking spaces keep "about 6 min" from orphaning on narrow phones.
@@ -131,8 +139,10 @@ export function summarize(draft: GameSettings): string {
 export const CHAIN_TOO_FEW_NOTE = 'Chains need 3+. Two of you? Try Classic.';
 
 /** Chain-shaped draft (format chain, solo, no teams, one round) for the given players. */
-function chainDraftFrom(players: Player[]): GameSettings {
-  return { format: 'chain', mode: 'solo', players, teams: [], rounds: CHAIN_ROUNDS };
+function chainDraftFrom(players: Player[], limitListens = false): GameSettings {
+  const draft: GameSettings = { format: 'chain', mode: 'solo', players, teams: [], rounds: CHAIN_ROUNDS };
+  if (limitListens) draft.limitListens = true;
+  return draft;
 }
 
 /**
@@ -142,7 +152,7 @@ function chainDraftFrom(players: Player[]): GameSettings {
  */
 export function initialChainDraft(lastChain: GameSettings | null, lastClassic: GameSettings | null): GameSettings {
   const copy = (players: Player[]) => players.slice(0, MAX_PLAYERS).map(({ id, name }) => ({ id, name }));
-  if (lastChain && lastChain.players.length > 0) return chainDraftFrom(copy(lastChain.players));
+  if (lastChain && lastChain.players.length > 0) return chainDraftFrom(copy(lastChain.players), lastChain.limitListens === true);
   if (lastClassic && lastClassic.players.length > 0) {
     let draft = chainDraftFrom(copy(lastClassic.players));
     while (draft.players.length < DEFAULT_CHAIN_PLAYERS) draft = addPlayer(draft);

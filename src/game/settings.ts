@@ -216,6 +216,7 @@ function looksLikeSettings(value: unknown): value is GameSettings {
     (v.format === undefined || v.format === 'classic' || v.format === 'chain') &&
     (v.mode === 'solo' || v.mode === 'teams') &&
     typeof v.rounds === 'number' &&
+    (v.limitListens === undefined || typeof v.limitListens === 'boolean') &&
     Array.isArray(v.teams) &&
     Array.isArray(v.players) &&
     v.players.every(

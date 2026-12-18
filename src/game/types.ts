@@ -17,6 +17,7 @@ export interface GameSettings {
   players: Player[];      // Classic: 2–8 solo; 4–8 teams (≥2 per team). Chain: 3–8, list order = chain order
   teams: Team[];          // [] in solo and in Chain; exactly 2 in teams
   rounds: number;         // Classic: 1–5 (see P1). Chain: always 1
+  limitListens?: boolean; // true = MAX_LISTENS per turn (P26); absent/false = listen freely
 }
 
 export interface Turn {
@@ -25,7 +26,7 @@ export interface Turn {
   recorderId: string;
   imitatorId: string;
   promptText?: string;    // idea the recorder accepted, if any
-  listensUsed: number;    // 0–3
+  listensUsed: number;    // plays of the clip to copy; capped at MAX_LISTENS only with limitListens
   hasOriginal: boolean;
   hasImitation: boolean;
   verdict?: Verdict;      // never set in Chain

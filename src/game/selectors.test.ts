@@ -81,9 +81,15 @@ describe('selectors', () => {
 
   it('listens left', () => {
     const t = buildTurns(settings)[0];
-    expect(getListensLeft(t)).toBe(3);
-    expect(getListensLeft({ ...t, listensUsed: 3 })).toBe(0);
+    // Limited games (P26) count down from MAX_LISTENS.
+    expect(getListensLeft(t, true)).toBe(3);
+    expect(getListensLeft({ ...t, listensUsed: 3 }, true)).toBe(0);
+    expect(getListensLeft({ ...t, listensUsed: 9 }, true)).toBe(0);
+    // Default: listens never run out.
+    expect(getListensLeft(t)).toBe(Infinity);
+    expect(getListensLeft({ ...t, listensUsed: 9 })).toBe(Infinity);
     expect(getListensLeft(undefined)).toBe(0);
+    expect(getListensLeft(undefined, true)).toBe(0);
   });
 });
 

@@ -189,15 +189,27 @@ describe('gameReducer: guards', () => {
     });
   }
 
-  it('caps listens at MAX_LISTENS and keeps them across retakes', () => {
+  it('with limitListens, caps listens at MAX_LISTENS and keeps them across retakes', () => {
+    const limited: GameState = {
+      ...phases.imitate,
+      settings: { ...phases.imitate.settings!, limitListens: true },
+    };
+    const s = run(limited, { type: 'LISTEN_USED' }, { type: 'LISTEN_USED' }, { type: 'LISTEN_USED' });
+    expect(s.turns[0].listensUsed).toBe(3);
+    expect(gameReducer(s, { type: 'LISTEN_USED' })).toBe(s);
+  });
+
+  it('by default listens are unlimited and only counted (P26)', () => {
     const s = run(
       phases.imitate,
       { type: 'LISTEN_USED' },
       { type: 'LISTEN_USED' },
       { type: 'LISTEN_USED' },
+      { type: 'LISTEN_USED' },
+      { type: 'LISTEN_USED' },
     );
-    expect(s.turns[0].listensUsed).toBe(3);
-    expect(gameReducer(s, { type: 'LISTEN_USED' })).toBe(s);
+    expect(s.settings?.limitListens).toBeUndefined();
+    expect(s.turns[0].listensUsed).toBe(5);
   });
 
   it('SET_PROMPT with no text clears the prompt', () => {
@@ -386,10 +398,10 @@ describe('gameReducer: Chain', () => {
     });
   });
 
-  it('caps listens per hop; each hop starts at 0', () => {
+  it('with limitListens, caps listens per hop; each hop starts at 0', () => {
     let s = run(
       { ...initialState, micReady: true },
-      { type: 'START_GAME', settings: chainOf(3) },
+      { type: 'START_GAME', settings: { ...chainOf(3), limitListens: true } },
       { type: 'ORIGINAL_RECORDED' },
       { type: 'PASS_CONFIRMED' },
     );

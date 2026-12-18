@@ -10,6 +10,7 @@ import {
   getListenSource,
   getListensLeft,
   getTurnPeople,
+  isListenLimited,
   setClip,
   useGame,
 } from '@/game';
@@ -24,7 +25,8 @@ import {
 } from '@/components/turn';
 
 /**
- * Player B listens to the reversed original (max 3 plays, P7) and records an imitation.
+ * Player B listens to the reversed original and records an imitation. Listens are free
+ * by default and stay available after a take; the 3-play cap (P7) is an opt-in setting (P26).
  * Never shows the prompt text or plays the forward original.
  *
  * Layout (spec 09): compact title, listen card, record stage as the flexible centre.
@@ -49,7 +51,10 @@ export default function ImitateScreen() {
   // Classic: always this turn's `reversed` (getListenSource), so behaviour is unchanged.
   const clip = getClipByRef(state.gameId, getListenSource(state, turn));
   const link = getLinkPosition(state); // Chain only
-  const left = getListensLeft(turn);
+  // The 3-listen cap is an opt-in game setting (P26). Without it `left` is Infinity and
+  // the listen button stays live for the whole turn, including after a take.
+  const limited = isListenLimited(state);
+  const left = getListensLeft(turn, limited);
   const busy = rec.status === 'recording' || rec.status === 'processing';
   // No clip (e.g. dev skip) → nothing to listen to, so don't lock the mic.
   const unlocked = turn.listensUsed > 0 || !clip;
@@ -114,7 +119,7 @@ export default function ImitateScreen() {
           <>
             <PlayButton
               buffer={clip}
-              label={left === MAX_LISTENS ? 'Listen' : 'Listen again'}
+              label={turn.listensUsed === 0 ? 'Listen' : 'Listen again'}
               playingLabel="Listening…"
               variant={unlocked ? 'secondary' : 'primary'}
               size={unlocked ? 'lg' : 'xl'}
@@ -126,10 +131,12 @@ export default function ImitateScreen() {
               }}
               onEnded={() => setPlaying(false)}
             />
-            <div className="flex items-center gap-3">
-              <ListenPips remaining={left} total={MAX_LISTENS} showLabel={!outOfListens} />
-              {outOfListens && <p className="text-body font-semibold text-muted">Go with your gut 💪</p>}
-            </div>
+            {limited && (
+              <div className="flex items-center gap-3">
+                <ListenPips remaining={left} total={MAX_LISTENS} showLabel={!outOfListens} />
+                {outOfListens && <p className="text-body font-semibold text-muted">Go with your gut 💪</p>}
+              </div>
+            )}
             {/* Chain secrecy is copy only (P24): shown while listens remain. */}
             {link && !outOfListens && (
               // Tight leading (and note size on tiny screens) so the review state still fits 360x600

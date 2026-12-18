@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { unlockAudio } from '@/audio';
 import {
   CHAIN_TOO_FEW_MESSAGE,
+  MAX_LISTENS,
   MAX_NAME_LENGTH,
   MAX_PLAYERS,
   MAX_ROUNDS,
@@ -30,6 +31,7 @@ import {
   removePlayer,
   renamePlayer,
   renameTeam,
+  setLimitListens,
   setMode,
   setRounds,
   shuffleTeams,
@@ -59,6 +61,7 @@ export default function SetupScreen() {
   const pendingFocus = useRef<string | null>(null);
 
   const teams = !chain && draft.mode === 'teams';
+  const limitListens = draft.limitListens === true;
   const problems = useMemo(() => validateSettings(normalizeSettings(draft)), [draft]);
   const valid = problems.length === 0;
   // Chain: removing down to 2 is allowed so the "Try Classic" note can show (PRD S2).
@@ -282,6 +285,38 @@ export default function SetupScreen() {
           </p>
         </section>
       )}
+
+      {/* Opt-in listen cap (P26), both formats. Off by default: copycats listen freely. */}
+      <section className="flex flex-col gap-1 rounded-card border-2 border-line bg-surface-2 p-4 short:p-3" aria-labelledby="setup-listens">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="setup-listens" className="font-display text-body font-semibold text-ink">
+            Limit listens
+          </h2>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={limitListens}
+            aria-labelledby="setup-listens"
+            onClick={() => update((d) => setLimitListens(d, !limitListens))}
+            className="flex min-h-12 shrink-0 items-center"
+          >
+            <span
+              aria-hidden="true"
+              className={cx(
+                'flex h-8 w-14 items-center rounded-full border-2 px-0.5 transition-colors duration-150',
+                limitListens ? 'justify-end border-secondary bg-secondary' : 'justify-start border-muted bg-bg',
+              )}
+            >
+              <span className={cx('size-6 rounded-full', limitListens ? 'bg-bg' : 'bg-muted')} />
+            </span>
+          </button>
+        </div>
+        <p className="text-note text-muted">
+          {limitListens
+            ? `Copycats get ${MAX_LISTENS} listens per ${chain ? 'link' : 'turn'}.`
+            : 'Copycats can listen as many times as they like.'}
+        </p>
+      </section>
 
       {problems.length > 1 && (
         <ul className="flex flex-col gap-1 rounded-card border-2 border-warn p-4 text-body text-warn" aria-label="Fix these to start">

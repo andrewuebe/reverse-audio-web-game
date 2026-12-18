@@ -39,9 +39,18 @@ export function getTurnPeople(
   return { recorder, imitator, team: getTeam(state, recorder?.teamId) };
 }
 
-/** Reversed-original plays left on a turn (P7). */
-export function getListensLeft(turn: Turn | undefined): number {
-  return turn ? Math.max(0, MAX_LISTENS - turn.listensUsed) : 0;
+/** True when this game caps listens at MAX_LISTENS per turn (P26). Off by default. */
+export function isListenLimited(state: Pick<GameState, 'settings'>): boolean {
+  return state.settings?.limitListens === true;
+}
+
+/**
+ * Plays of the clip to copy left on a turn (P7, P26). `limited` is the game's
+ * `limitListens` setting; without it listens never run out (Infinity).
+ */
+export function getListensLeft(turn: Turn | undefined, limited = false): number {
+  if (!turn) return 0;
+  return limited ? Math.max(0, MAX_LISTENS - turn.listensUsed) : Infinity;
 }
 
 /** True for the very first turn of a game (pass screen is skipped, P8). */
