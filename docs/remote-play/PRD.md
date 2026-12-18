@@ -141,6 +141,8 @@ any  ── lifetime runs out, or either seat deletes ──► gone
 
 **Correctness.** Every write is a compare-and-set on `v` in one atomic script that also writes or deletes clip keys and refreshes lifetimes. Submits name their round and carry an idempotency key, so a retry after a lost response is safe. No GET changes state.
 
+**Tokens (changed in R1).** The device makes its own seat token and idempotency key (128 random bits each) and sends them with every write; the server stores only the token's hash and never issues a token. A retry after a lost response therefore carries the same token and key and is recognised, including the retry of the copy that claims seat 2. Where the endpoint table says "return the token", read "accept the caller's token". The rules are in `src/remote/rules.ts`, with the contract in `src/remote/types.ts` and upload checks in `src/remote/wav.ts`.
+
 **Updates.** Polling, no push. Fetch on mount, focus, visibility and reconnect; while visible and waiting, every 5 s, slowing to 30 s.
 
 **Audio.** The client uploads only the forward take as 16-bit mono WAV resampled to 24 kHz (at most about 240 KB; typically about 100 KB). The receiving client derives the reversed copy. The server validates the WAV header, size (512 KB cap) and duration, and never decodes or transcodes. No compressed audio in v1.
