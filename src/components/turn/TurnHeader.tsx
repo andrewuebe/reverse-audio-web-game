@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Cross2Icon } from '@radix-ui/react-icons';
 import { getLinkPosition, getTurnPeople, useGame } from '@/game';
 import { Avatar, Button, Pill, Sheet, cx } from '@/components/ui';
 
@@ -56,7 +57,7 @@ export function TurnHeader({ who, showCounter = true, className }: TurnHeaderPro
         aria-label="Quit game"
         className="ml-auto -mr-2 flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lead text-muted hover:bg-surface active:bg-surface short:size-11"
       >
-        ✕
+        <Cross2Icon aria-hidden="true" className="size-6" />
       </button>
       <Sheet
         open={confirmQuit}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ArrowRightIcon } from '@radix-ui/react-icons';
 import { buildShareClip, shareClip, type ShareResult } from '@/audio';
 import type { ClipKind, Player, Team } from '@/game';
 import { Avatar, Button, Pill, cx } from '@/components/ui';
@@ -111,9 +112,7 @@ export function HighlightCard({
       <header className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
           <Avatar name={recorderName} size="sm" />
-          <span aria-hidden="true" className="font-display text-title font-bold leading-none text-muted">
-            →
-          </span>
+          <ArrowRightIcon aria-hidden="true" className="size-7 shrink-0 text-muted" />
           <Avatar name={imitatorName} size="sm" />
           <div className="ml-auto flex flex-wrap justify-end gap-2">
             {team && <Pill tone={team.id === 'A' ? 'teamA' : 'teamB'}>{team.name}</Pill>}

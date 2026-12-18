@@ -14,7 +14,14 @@ export interface WordmarkProps {
  */
 const POSTER_FRAME = 90;
 
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+/**
+ * The artwork only covers part of the 1179x858 comp: across the whole loop its bounds are
+ * x 113..1095, y 84..755 (measured in the browser, before stroke widths). Cropping the
+ * viewBox to that plus a stroke margin makes the logo about 15% larger in the same box.
+ */
+const ARTWORK_VIEWBOX = '85 55 1040 730';
+
+const REDUCED_MOTION ='(prefers-reduced-motion: reduce)';
 
 /**
  * The BackWords logo: the old app's Lottie animation (spec 16 section 7).
@@ -56,7 +63,7 @@ export function Wordmark({ className }: WordmarkProps) {
           // lottie-web completes (mutates) the data it is given; hand it a private copy so
           // a remount (back to Home, StrictMode) always starts from the pristine module.
           animationData: JSON.parse(JSON.stringify(data.default)),
-          rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
+          rendererSettings: { preserveAspectRatio: 'xMidYMid meet', viewBoxSize: ARTWORK_VIEWBOX },
         });
         anim.addEventListener('DOMLoaded', sync);
         sync();
@@ -75,8 +82,16 @@ export function Wordmark({ className }: WordmarkProps) {
   }, []);
 
   return (
-    <div className={cx('flex w-full flex-col items-center select-none', className)}>
-      <div className="relative mx-auto flex aspect-[1179/858] h-[clamp(7.5rem,24dvh,14rem)] max-w-full items-center justify-center">
+    // Sizing: the logo takes whatever vertical space its flex column has spare (so it never
+    // pushes siblings down), from a 7.5rem floor up to the height at which the artwork spans
+    // the full content width (0.702 = 730/1040), capped at 24rem on large screens.
+    <div
+      className={cx(
+        'flex max-h-[min(24rem,calc((100vw-2.5rem)*0.702))] min-h-[7.5rem] w-full flex-[1_1_0] flex-col items-center select-none',
+        className,
+      )}
+    >
+      <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
         <h1 className={failed ? 'font-brand text-hero tracking-normal pr-[0.08em] text-ink' : 'sr-only'}>BackWords</h1>
         <div ref={mountRef} aria-hidden="true" className={cx('absolute inset-0', failed && 'hidden')} />
       </div>

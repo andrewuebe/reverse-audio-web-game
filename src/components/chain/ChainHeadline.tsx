@@ -1,5 +1,6 @@
 'use client';
 
+import { SpeakerLoudIcon } from '@radix-ui/react-icons';
 import { PlayIcon } from '@/components/audio';
 import { Card, cx } from '@/components/ui';
 
@@ -39,9 +40,7 @@ function Tile({ title, sub, playing, disabled, onTap, disc }: HeadlineTile & { d
     >
       {playing ? (
         <span className="inline-flex items-center gap-1 rounded-full bg-play px-2.5 py-0.5 font-display text-note font-bold text-play-ink">
-          <span aria-hidden="true" className="motion-safe:animate-pulse">
-            🔊
-          </span>
+          <SpeakerLoudIcon aria-hidden="true" className="size-[1.1em] shrink-0 motion-safe:animate-pulse" />
           Playing…
         </span>
       ) : (
@@ -64,7 +63,7 @@ function Tile({ title, sub, playing, disabled, onTap, disc }: HeadlineTile & { d
 /**
  * The headline pair (RV1): the target (original reversed) next to where the chain ended
  * (last link raw). Both stay tappable after the auto-play; a playing tile gets the lavender
- * tint + border and the "🔊 Playing…" chip, an idle one a play disc in its clip colour (spec 16).
+ * tint + border and the speaker + "Playing…" chip, an idle one a play disc in its clip colour (spec 16).
  * Reduced motion keeps the tint, drops the pulse.
  */
 export function ChainHeadline({ target, ending }: ChainHeadlineProps) {

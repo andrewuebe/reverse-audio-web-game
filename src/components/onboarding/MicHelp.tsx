@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { ChevronDownIcon } from '@radix-ui/react-icons';
 import { Card } from '@/components/ui';
 import { DENIED_STEPS, PLATFORM_LABELS, detectPlatform, isInAppBrowser, type HelpPlatform } from './micHelpCopy';
 
@@ -48,9 +49,7 @@ export function DeniedHelp({ platform }: { platform: HelpPlatform }) {
         <details key={p} className="group rounded-card bg-surface">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-display text-body font-semibold text-secondary [&::-webkit-details-marker]:hidden">
             {PLATFORM_LABELS[p]}
-            <span aria-hidden="true" className="transition-transform group-open:rotate-180">
-              ▾
-            </span>
+            <ChevronDownIcon aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
           </summary>
           <div className="px-5 pb-5">
             <Steps platform={p} />

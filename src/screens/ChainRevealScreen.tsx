@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SpeakerLoudIcon, StarFilledIcon } from '@radix-ui/react-icons';
 import { buildSequenceClip, unlockAudio, type ShareResult } from '@/audio';
 import { PlayIcon, StopIcon } from '@/components/audio';
 import {
@@ -20,7 +21,7 @@ import {
   type ChainClip,
 } from '@/components/chain';
 import { Confetti } from '@/components/turn';
-import { BigTitle, Button, Card, Screen, cx } from '@/components/ui';
+import { BigTitle, Button, Card, ICON_INLINE, Screen, cx } from '@/components/ui';
 import { getChainLinks, getChainShareOrder, getClipByRef, getPlayer, useGame, type ClipRef } from '@/game';
 import { track } from '@/lib/track';
 
@@ -49,7 +50,7 @@ const prefersReducedMotion = () =>
  * Chain reveal (spec 14, phase `chainReveal`). One screen: a "Gather round" cover whose tap
  * starts the headline auto-play (target, then where it ended), then the headline pair, the
  * phrase row, "Play the whole chain" and a scrolling list of every link with Share / Change
- * players / Home at its end. The sticky footer holds the one accent: "Hear what Ana said ▶"
+ * players / Home at its end. The sticky footer holds the one accent: "Hear what Ana said" + play icon
  * until the original has played, then "Play again". No verdicts, points or badges (RV5).
  */
 export default function ChainRevealScreen() {
@@ -171,12 +172,17 @@ export default function ChainRevealScreen() {
         >
           <p
             aria-hidden="true"
-            className="text-mega leading-none short:text-[3.5rem] tiny:text-5xl motion-safe:animate-pop-in"
+            className="flex text-mega leading-none short:text-[3.5rem] tiny:text-5xl motion-safe:animate-pop-in"
           >
-            🎉
+            {/* A sun disc exactly one line (1em) tall, so the card is the height it was. */}
+            <span className="flex size-[1em] items-center justify-center rounded-full bg-sun text-navy">
+              <StarFilledIcon className="size-[0.6em]" />
+            </span>
           </p>
           <BigTitle size="hero">Chain complete!</BigTitle>
-          <p className="text-lead text-muted">Everyone, huddle up. Volume&nbsp;up&nbsp;🔊</p>
+          <p className="text-lead text-muted">Everyone, huddle up. Volume&nbsp;up&nbsp;
+            <SpeakerLoudIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-secondary')} />
+          </p>
         </Card>
       </Screen>
     );
@@ -197,7 +203,10 @@ export default function ChainRevealScreen() {
         <span className="shrink-0">Hear what&nbsp;</span>
         <span className="min-w-0 truncate">{starter}</span>
         {/* Non-breaking: a leading plain space in a flex item collapses ("Anasaid"). */}
-        <span className="shrink-0">{hearFull ? ' said ▶' : ' ▶'}</span>
+        <span className="inline-flex shrink-0 items-center">
+          {hearFull && '\u00a0said'}
+          <PlayIcon className="ml-[0.3em] size-[0.8em]" />
+        </span>
       </span>
     </Button>
   ) : (

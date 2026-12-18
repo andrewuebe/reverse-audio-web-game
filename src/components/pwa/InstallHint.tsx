@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Button, cx } from '@/components/ui';
+import { ArrowRightIcon, Cross2Icon, DownloadIcon } from '@radix-ui/react-icons';
+import { Button, ICON_INLINE, cx } from '@/components/ui';
 
 /** Chromium's install event (not in lib.dom). */
 interface BeforeInstallPromptEvent extends Event {
@@ -86,9 +87,9 @@ export function InstallHint({ className }: InstallHintProps) {
     >
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-stage text-[1.25rem] leading-none"
+        className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-stage text-[1.25rem] leading-none text-navy"
       >
-        📲
+        <DownloadIcon className="size-[1em]" />
       </span>
       {deferred ? (
         <>
@@ -110,7 +111,7 @@ export function InstallHint({ className }: InstallHintProps) {
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="font-display text-body font-semibold leading-tight text-ink">Play it like an app</p>
           <p className="text-note leading-snug text-muted">
-            Share <span aria-hidden="true">→</span>
+            Share <ArrowRightIcon aria-hidden="true" className={ICON_INLINE} />
             <span className="sr-only">, then</span> <span className="text-ink">Add to Home Screen</span>
           </p>
         </div>
@@ -121,7 +122,7 @@ export function InstallHint({ className }: InstallHintProps) {
         aria-label="Dismiss install hint"
         className="flex size-11 shrink-0 items-center justify-center rounded-full text-body text-muted hover:bg-surface hover:text-ink"
       >
-        <span aria-hidden="true">✕</span>
+        <Cross2Icon aria-hidden="true" className="size-5" />
       </button>
     </div>
   );

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Cross2Icon, EyeNoneIcon, LockClosedIcon, MagicWandIcon, ShuffleIcon, StarFilledIcon } from '@radix-ui/react-icons';
 import { getRandomPhrase } from '@/content/phrases';
 import { getCurrentTurn, getTurnPeople, isChain, setClip, useGame } from '@/game';
-import { BigTitle, Button, Card, Screen } from '@/components/ui';
+import { BigTitle, Button, Card, ICON_INLINE, Screen, cx } from '@/components/ui';
 import {
   RecordStage,
   TakeActions,
@@ -60,7 +61,8 @@ export default function RecordScreen() {
           <TakeActions
             buffer={take.buffer}
             playLabel="Play back"
-            confirmLabel="Lock it in 🔒"
+            confirmLabel="Lock it in"
+            confirmIcon={<LockClosedIcon aria-hidden="true" className="size-7 shrink-0 short:size-6" />}
             onRetake={rec.reset}
             onConfirm={lockIn}
           />
@@ -70,7 +72,12 @@ export default function RecordScreen() {
       <div className="flex shrink-0 flex-col gap-3 short:gap-2">
         {/* The header already names the recorder; the kicker is flavour and steps aside on tiny screens. */}
         <BigTitle
-          kicker={<span className="tiny:hidden">{chain ? '🤫 Chain starter' : '🤫 Secret recorder'}</span>}
+          kicker={
+            <span className="inline-flex items-center gap-2 tiny:hidden">
+              <EyeNoneIcon aria-hidden="true" className="size-[1.1em] shrink-0" />
+              {chain ? 'Chain starter' : 'Secret recorder'}
+            </span>
+          }
           className="short:gap-1"
         >
           Record a secret phrase
@@ -95,10 +102,10 @@ export default function RecordScreen() {
                   Say this
                 </p>
                 <IconButton label="Another idea" disabled={busy} onClick={newIdea}>
-                  🎲
+                  <ShuffleIcon className="size-5" />
                 </IconButton>
                 <IconButton label="Clear idea" disabled={busy} onClick={() => dispatch({ type: 'SET_PROMPT' })}>
-                  ✕
+                  <Cross2Icon className="size-5" />
                 </IconButton>
               </div>
               <p className="line-clamp-3 font-quote text-lead text-balance">“{prompt}”</p>
@@ -107,15 +114,31 @@ export default function RecordScreen() {
         </Card>
       ) : (
         !take && (
-          <Button variant="secondary" block disabled={busy} onClick={newIdea} className="shrink-0">
-            💡 Give me an idea
+          <Button
+            variant="secondary"
+            block
+            disabled={busy}
+            onClick={newIdea}
+            icon={<MagicWandIcon className="size-6" />}
+            className="shrink-0"
+          >
+            Give me an idea
           </Button>
         )
       )}
 
       {take ? (
         <div className="flex min-h-0 flex-1 flex-col justify-center-safe">
-          <TakeCard buffer={take.buffer} durationSec={take.durationSec} title="Got it! 🎉" className="tiny:p-3" />
+          <TakeCard
+            buffer={take.buffer}
+            durationSec={take.durationSec}
+            title={
+              <>
+                Got it! <StarFilledIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-success')} />
+              </>
+            }
+            className="tiny:p-3"
+          />
         </div>
       ) : (
         <RecordStage rec={rec} problem={problem} hint="Hold, talk, let go" className="min-h-0 flex-1" />
@@ -133,7 +156,7 @@ function IconButton({
   label: string;
   disabled?: boolean;
   onClick: () => void;
-  children: string;
+  children: ReactNode;
 }) {
   return (
     <button
@@ -144,7 +167,9 @@ function IconButton({
       onClick={onClick}
       className="flex size-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full bg-surface font-display text-lead text-ink transition-transform duration-100 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-40"
     >
-      <span aria-hidden="true">{children}</span>
+      <span aria-hidden="true" className="flex">
+        {children}
+      </span>
     </button>
   );
 }

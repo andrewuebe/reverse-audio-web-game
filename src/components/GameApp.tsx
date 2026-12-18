@@ -5,6 +5,7 @@
  * Screens are prop-less and read/dispatch through `useGame()` from '@/game'.
  */
 import { useState, type ComponentType } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons';
 import {
   GameProvider,
   defaultChainSettings,
@@ -147,7 +148,7 @@ function DebugStrip() {
           open ? 'opacity-100' : 'opacity-40 hover:opacity-80',
         )}
       >
-        <span aria-hidden="true">{open ? '›' : '‹'}</span>
+        {open ? <ChevronRightIcon aria-hidden="true" /> : <ChevronLeftIcon aria-hidden="true" />}
       </button>
     </div>
   );

@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+import { Link2Icon, UpdateIcon } from '@radix-ui/react-icons';
 import type { GameFormat } from '@/game';
 import { cx } from '@/components/ui';
 
@@ -9,9 +11,9 @@ export interface FormatToggleProps {
   className?: string;
 }
 
-const OPTIONS: { format: GameFormat; emoji: string; label: string }[] = [
-  { format: 'classic', emoji: '🔄', label: 'Classic' },
-  { format: 'chain', emoji: '🔗', label: 'Chain' },
+const OPTIONS: { format: GameFormat; icon: ReactNode; label: string }[] = [
+  { format: 'classic', icon: <UpdateIcon className="size-[1em]" />, label: 'Classic' },
+  { format: 'chain', icon: <Link2Icon className="size-[1em]" />, label: 'Chain' },
 ];
 
 /**
@@ -37,8 +39,11 @@ export function FormatToggle({ value, onChange, className }: FormatToggleProps) 
               checked ? 'border-secondary bg-secondary/15' : 'border-line-soft bg-bg hover:bg-surface',
             )}
           >
-            <span aria-hidden="true" className="shrink-0 text-[1.5rem] leading-none max-[379px]:text-[1.25rem]">
-              {o.emoji}
+            <span
+              aria-hidden="true"
+              className={cx('flex shrink-0 text-[1.5rem] leading-none max-[379px]:text-[1.25rem]', checked && 'text-secondary')}
+            >
+              {o.icon}
             </span>
             <span className="min-w-0 flex-1 whitespace-nowrap">{o.label}</span>
             <span

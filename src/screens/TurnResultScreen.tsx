@@ -14,15 +14,17 @@ import {
   type TeamId,
   type Verdict,
 } from '@/game';
+import type { ReactNode } from 'react';
+import { CrossCircledIcon, StarFilledIcon, TargetIcon, VideoIcon } from '@radix-ui/react-icons';
 import { Avatar, Button, Screen, cx } from '@/components/ui';
 import { Confetti, TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
 import { rankScores } from '@/components/recap';
 
 // Verdict colour as a tint on the big splash (spec 16 rule 4); title and "+N" carry the colour, text stays ink.
-const SPLASH: Record<Verdict, { emoji: string; title: string; card: string; text: string }> = {
-  correct: { emoji: '🎉', title: 'Nailed it!', card: 'bg-success/15 border-success', text: 'text-success' },
-  close: { emoji: '🤏', title: 'So close!', card: 'bg-warn/15 border-warn', text: 'text-warn' },
-  miss: { emoji: '🙈', title: 'Nope!', card: 'bg-danger/15 border-danger', text: 'text-danger' },
+const SPLASH: Record<Verdict, { icon: ReactNode; title: string; card: string; text: string }> = {
+  correct: { icon: <StarFilledIcon className="size-[1em]" />, title: 'Nailed it!', card: 'bg-success/15 border-success', text: 'text-success' },
+  close: { icon: <TargetIcon className="size-[1em]" />, title: 'So close!', card: 'bg-warn/15 border-warn', text: 'text-warn' },
+  miss: { icon: <CrossCircledIcon className="size-[1em]" />, title: 'Nope!', card: 'bg-danger/15 border-danger', text: 'text-danger' },
 };
 
 /** Verdict splash, points awarded, standings, then on to the next turn (or the recap). Fits 360x600 for 2–8 players. */
@@ -55,7 +57,10 @@ export default function TurnResultScreen() {
       actions={
         <Button size="xl" block onClick={() => dispatch({ type: 'NEXT_TURN' })} className="px-4! max-[379px]:text-[1.375rem]!">
           {last ? (
-            'See the highlights 🎬'
+            <>
+              See the highlights
+              <VideoIcon aria-hidden="true" className="size-7 shrink-0 short:size-6" />
+            </>
           ) : (
             <span className="flex min-w-0 items-center">
               <span className="shrink-0">{nextRecorder.length > 8 ? 'Next: ' : 'Next: pass to '}</span>
@@ -75,8 +80,8 @@ export default function TurnResultScreen() {
         )}
       >
         <div className="flex flex-col items-center justify-center gap-1 short:flex-row short:gap-3">
-          <span aria-hidden="true" className="text-[4rem] leading-none short:text-[3.5rem]">
-            {splash.emoji}
+          <span aria-hidden="true" className={cx('flex text-[4rem] leading-none short:text-[3.5rem]', splash.text)}>
+            {splash.icon}
           </span>
           <h1 className={cx('font-brand text-hero tracking-normal pr-[0.08em]', splash.text)}>{splash.title}</h1>
         </div>

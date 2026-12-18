@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ArrowRightIcon, CopyIcon, RocketIcon, SpeakerLoudIcon, StarFilledIcon, UpdateIcon } from '@radix-ui/react-icons';
 import { ListenPips, PlayButton } from '@/components/audio';
 import {
   MAX_LISTENS,
@@ -14,7 +15,7 @@ import {
   setClip,
   useGame,
 } from '@/game';
-import { BigTitle, Card, Screen, cx } from '@/components/ui';
+import { BigTitle, Card, ICON_INLINE, Screen, cx } from '@/components/ui';
 import {
   RecordStage,
   TakeActions,
@@ -63,14 +64,15 @@ export default function ImitateScreen() {
   // Copy per format. In Chain, link 2 hears the reversed original; links 3+ hear the
   // previous player (this hop's recorder) raw.
   const firstCopier = !link || link.position === 2;
-  const kicker = link ? `🦜 Link ${link.position} of ${link.total}` : '🦜 Copycat';
+  const kicker = link ? `Link ${link.position} of ${link.total}` : 'Copycat';
   const title = firstCopier
     ? 'Copy this backwards sound'
     : recorder
       ? `Copy ${recorder.name}’s sound`
       : 'Copy this sound';
   const recordHint = firstCopier ? 'Copy every weird sound!' : 'Copy it exactly as you hear it.';
-  const confirmLabel = !link ? 'Flip it! 🔄' : link.position === link.total ? 'Finish the chain 🎉' : 'Pass it on →';
+  const confirmLabel = !link ? 'Flip it!' : link.position === link.total ? 'Finish the chain' : 'Pass it on';
+  const ConfirmIcon = !link ? UpdateIcon : link.position === link.total ? StarFilledIcon : ArrowRightIcon;
 
   const flip = () => {
     if (!take) return;
@@ -91,6 +93,7 @@ export default function ImitateScreen() {
             buffer={take.buffer}
             playLabel="Play back"
             confirmLabel={confirmLabel}
+            confirmIcon={<ConfirmIcon aria-hidden="true" className="size-7 shrink-0 short:size-6" />}
             onRetake={rec.reset}
             onConfirm={flip}
           />
@@ -101,7 +104,12 @@ export default function ImitateScreen() {
           Chain: the header already shows "Link x/N", so the kicker also steps aside on short screens,
           leaving room for a two-line "Copy {long name}’s sound". */}
       <BigTitle
-        kicker={<span className={link ? 'short:hidden' : 'tiny:hidden'}>{kicker}</span>}
+        kicker={
+          <span className={cx('inline-flex items-center gap-2', link ? 'short:hidden' : 'tiny:hidden')}>
+            <CopyIcon aria-hidden="true" className="size-[1.1em] shrink-0" />
+            {kicker}
+          </span>
+        }
         className={cx('shrink-0 short:gap-1', link && '[overflow-wrap:anywhere]')}
       >
         {title}
@@ -134,7 +142,11 @@ export default function ImitateScreen() {
             {limited && (
               <div className="flex items-center gap-3">
                 <ListenPips remaining={left} total={MAX_LISTENS} showLabel={!outOfListens} />
-                {outOfListens && <p className="text-body font-semibold text-muted">Go with your gut 💪</p>}
+                {outOfListens && (
+                  <p className="text-body font-semibold text-muted">
+                    Go with your gut <RocketIcon aria-hidden="true" className={ICON_INLINE} />
+                  </p>
+                )}
               </div>
             )}
             {/* Chain secrecy is copy only (P24): shown while listens remain. */}
@@ -142,7 +154,7 @@ export default function ImitateScreen() {
               // Tight leading (and note size on tiny screens) so the review state still fits 360x600
               // with a two-line "Copy {long name}’s sound" title (QA spec 15).
               <p className="text-center text-body leading-snug font-semibold text-muted tiny:text-note">
-                Hold the phone to your ear 👂
+                Hold the phone to your ear <SpeakerLoudIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-secondary')} />
               </p>
             )}
           </>
@@ -153,7 +165,16 @@ export default function ImitateScreen() {
 
       {take ? (
         <div className="flex min-h-0 flex-1 flex-col justify-center-safe">
-          <TakeCard buffer={take.buffer} durationSec={take.durationSec} title="Nice copy! 🦜" className="tiny:p-3" />
+          <TakeCard
+            buffer={take.buffer}
+            durationSec={take.durationSec}
+            title={
+              <>
+                Nice copy! <CopyIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-secondary')} />
+              </>
+            }
+            className="tiny:p-3"
+          />
         </div>
       ) : (
         <RecordStage

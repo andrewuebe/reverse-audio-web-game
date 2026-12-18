@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { LightningBoltIcon, Link2Icon, LockClosedIcon } from '@radix-ui/react-icons';
 import { unlockAudio } from '@/audio';
 import { getSelectedFormat, useGame, type GameFormat } from '@/game';
-import { Button, Screen } from '@/components/ui';
+import { Button, ICON_INLINE, Screen, cx } from '@/components/ui';
 import { InstallHint } from '@/components/pwa';
 import { FormatToggle, HowItWorksSheet, Wordmark } from '@/components/onboarding';
 
@@ -38,7 +39,7 @@ export default function HomeScreen() {
         <>
           {chain ? (
             <>
-              <Button size="xl" block onClick={openSetup} icon="🔗">
+              <Button size="xl" block onClick={openSetup} icon={<Link2Icon className="size-7 short:size-6" />}>
                 Start a chain
               </Button>
               <Button variant="ghost" block onClick={openHow}>
@@ -47,7 +48,7 @@ export default function HomeScreen() {
             </>
           ) : (
             <>
-              <Button size="xl" block onClick={quickPlay} icon="⚡">
+              <Button size="xl" block onClick={quickPlay} icon={<LightningBoltIcon className="size-7 short:size-6" />}>
                 Quick play
               </Button>
               <div className="grid grid-cols-2 gap-3">
@@ -61,16 +62,16 @@ export default function HomeScreen() {
             </>
           )}
           <p className="text-center text-body text-muted short:text-note">
-            <span aria-hidden="true">🔒 </span>Audio never leaves your phone.
+            <LockClosedIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-success')} /> Audio never leaves your phone.
           </p>
         </>
       }
     >
       {/* `group/home`: the one-liner hides on short viewports only while the InstallHint (role=note) shows. */}
-      <div className="group/home relative my-auto flex w-full flex-col items-center gap-8 py-2 short:gap-5 short:py-0 tiny:gap-3">
+      <div className="group/home relative flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-8 py-2 short:gap-5 short:py-0 tiny:gap-3">
         <Wordmark className="pt-4 short:pt-2 tiny:pt-1" />
         {/* -mt-2: the logo animation has empty margin at its bottom edge (spec 16 section 7). */}
-        <div className="-mt-2 flex max-w-sm flex-col gap-3 short:gap-2">
+        <div className="-mt-2 flex max-w-sm shrink-0 flex-col gap-3 short:gap-2">
           {chain ? (
             <>
               <p className="font-brand text-title tracking-normal pr-[0.08em] text-ink text-balance">
@@ -93,8 +94,8 @@ export default function HomeScreen() {
             </>
           )}
         </div>
-        <FormatToggle value={format} onChange={selectFormat} className="max-w-sm" />
-        <InstallHint className="max-w-sm" />
+        <FormatToggle value={format} onChange={selectFormat} className="max-w-sm shrink-0" />
+        <InstallHint className="max-w-sm shrink-0" />
       </div>
 
       <HowItWorksSheet open={howOpen} format={format} onClose={() => setHowOpen(false)} />

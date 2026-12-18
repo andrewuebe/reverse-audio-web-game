@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { LockClosedIcon } from '@radix-ui/react-icons';
 import { shareClip, type ShareMeta, type ShareResult } from '@/audio';
-import { Button } from '@/components/ui';
+import { Button, ICON_INLINE, cx } from '@/components/ui';
 import { shareFeedback } from '@/components/recap';
 import { ShareIcon } from '@/components/recap/icons';
 
@@ -60,7 +61,9 @@ export function ChainShare({ build, meta, onStart, onResult }: ChainShareProps) 
           <span className={feedback.tone === 'success' ? 'text-success' : 'text-danger'}>{feedback.text}</span>
         )}
       </p>
-      <p className="mt-2 text-center text-note text-muted">🔒 Only leaves your phone if you share.</p>
+      <p className="mt-2 text-center text-note text-muted">
+        <LockClosedIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-success')} /> Only leaves your phone if you share.
+      </p>
     </div>
   );
 }

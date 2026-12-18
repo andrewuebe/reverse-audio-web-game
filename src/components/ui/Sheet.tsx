@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { Cross2Icon } from '@radix-ui/react-icons';
 import { cx } from './cx';
 
 export interface SheetProps {
@@ -62,7 +63,7 @@ export function Sheet({ open, onClose, title, children, actions, hideClose, clas
               aria-label="Close"
               className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface font-sans text-body text-ink hover:bg-line-soft"
             >
-              <span aria-hidden="true">✕</span>
+              <Cross2Icon aria-hidden="true" className="size-5" />
             </button>
           )}
         </div>

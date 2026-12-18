@@ -1,7 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { CopyIcon, MobileIcon, StarFilledIcon, UpdateIcon } from '@radix-ui/react-icons';
 import type { GameFormat } from '@/game';
+import { MicIcon } from '@/components/audio';
 import { Button, Sheet, cx } from '@/components/ui';
 
 export interface HowItWorksSheetProps {
@@ -12,7 +14,7 @@ export interface HowItWorksSheetProps {
 }
 
 interface Step {
-  emoji: string;
+  icon: ReactNode;
   title: string;
   body: string;
   tone: string;
@@ -23,28 +25,33 @@ interface Step {
  * step bodies stay on one line at 360px wide except the last (two lines).
  * Step icons are paper discs (step 4 a lavender tint): "Got it!" is the sheet's one accent (spec 16).
  */
+// Icons are 1em of the disc's type size (26px, 24px on short viewports).
+const ICON = 'size-[1em]';
+const PAPER = 'bg-surface text-ink';
+const LAVENDER = 'bg-secondary/15 text-secondary';
+
 const CLASSIC_STEPS: Step[] = [
-  { emoji: '🎙️', title: 'Record', body: 'Say something silly.', tone: 'bg-surface' },
-  { emoji: '📱', title: 'Pass', body: 'Hand it over. No peeking!', tone: 'bg-surface' },
-  { emoji: '🦜', title: 'Imitate', body: 'Copy the backwards clip.', tone: 'bg-surface' },
+  { icon: <MicIcon className={ICON} />, title: 'Record', body: 'Say something silly.', tone: PAPER },
+  { icon: <MobileIcon className={ICON} />, title: 'Pass', body: 'Hand it over. No peeking!', tone: PAPER },
+  { icon: <CopyIcon className={ICON} />, title: 'Imitate', body: 'Copy the backwards clip.', tone: PAPER },
   {
-    emoji: '🔄',
+    icon: <UpdateIcon className={ICON} />,
     title: 'Reveal',
     body: 'Your copy gets flipped. Guess what it said!',
-    tone: 'bg-secondary/15',
+    tone: LAVENDER,
   },
 ];
 
 /* Chain copy: UX-SPEC "How Chain works". */
 const CHAIN_STEPS: Step[] = [
-  { emoji: '🎙️', title: 'Start', body: 'Player 1 secretly says something silly.', tone: 'bg-surface' },
-  { emoji: '🔄', title: 'Copy', body: 'Player 2 hears it backwards and copies the sound.', tone: 'bg-surface' },
-  { emoji: '📱', title: 'Pass it on', body: 'Everyone after copies the player before them.', tone: 'bg-surface' },
+  { icon: <MicIcon className={ICON} />, title: 'Start', body: 'Player 1 secretly says something silly.', tone: PAPER },
+  { icon: <UpdateIcon className={ICON} />, title: 'Copy', body: 'Player 2 hears it backwards and copies the sound.', tone: PAPER },
+  { icon: <MobileIcon className={ICON} />, title: 'Pass it on', body: 'Everyone after copies the player before them.', tone: PAPER },
   {
-    emoji: '🎉',
+    icon: <StarFilledIcon className={ICON} />,
     title: 'Reveal',
     body: 'Hear where it started and where it ended up.',
-    tone: 'bg-secondary/15',
+    tone: LAVENDER,
   },
 ];
 
@@ -103,7 +110,7 @@ export function HowItWorksSheet({ open, onClose, format = 'classic' }: HowItWork
                 step.tone,
               )}
             >
-              {step.emoji}
+              {step.icon}
             </span>
             <div className="flex min-w-0 flex-col">
               <span className="font-display text-lead font-bold">

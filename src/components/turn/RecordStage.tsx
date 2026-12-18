@@ -1,8 +1,10 @@
 'use client';
 
+import type { ReactNode } from 'react';
+import { ClockIcon, ExclamationTriangleIcon, LockClosedIcon } from '@radix-ui/react-icons';
 import type { UseRecorder } from '@/audio';
-import { HoldToRecordButton, LevelMeter } from '@/components/audio';
-import { Pill, cx, type PillTone } from '@/components/ui';
+import { HoldToRecordButton, LevelMeter, MicIcon } from '@/components/audio';
+import { ICON_INLINE, Pill, cx, type PillTone } from '@/components/ui';
 
 export interface RecordStageProps {
   rec: UseRecorder;
@@ -21,21 +23,26 @@ interface StatusLook {
   label: string;
   tone: PillTone;
   dot?: boolean;
+  /** Leading status icon (decorative; inherits the pill's text colour). */
+  icon?: ReactNode;
 }
 
+// 1em of the pill label, so the pill is no taller or wider than it was with an emoji.
+const PILL_ICON = 'size-[1em] shrink-0';
+
 function statusLook(rec: UseRecorder, disabled: boolean | undefined): StatusLook {
-  if (disabled) return { label: '🔒 Locked', tone: 'neutral' };
+  if (disabled) return { label: 'Locked', tone: 'neutral', icon: <LockClosedIcon aria-hidden="true" className={PILL_ICON} /> };
   switch (rec.status) {
     case 'recording':
       return { label: 'Recording', tone: 'rec', dot: true };
     case 'processing':
-      return { label: '⏳ Processing…', tone: 'secondary' };
+      return { label: 'Processing…', tone: 'secondary', icon: <ClockIcon aria-hidden="true" className={PILL_ICON} /> };
     case 'preparing':
-      return { label: '🎙️ Mic warming up…', tone: 'neutral' };
+      return { label: 'Mic warming up…', tone: 'neutral', icon: <MicIcon className={PILL_ICON} /> };
     case 'error':
-      return { label: '⚠️ Try again', tone: 'warn' };
+      return { label: 'Try again', tone: 'warn', icon: <ExclamationTriangleIcon aria-hidden="true" className={PILL_ICON} /> };
     default:
-      return { label: '🎙️ Mic ready', tone: 'neutral' };
+      return { label: 'Mic ready', tone: 'neutral', icon: <MicIcon className={PILL_ICON} /> };
   }
 }
 
@@ -63,6 +70,7 @@ export function RecordStage({ rec, problem, hint, disabled, lockedHint, classNam
         {look.dot && (
           <span aria-hidden="true" className="size-3 rounded-full bg-rec-ink motion-safe:animate-pulse" />
         )}
+        {look.icon}
         {look.label}
       </Pill>
       <LevelMeter level={rec.level} tone={recording ? 'rec' : 'muted'} className="w-full" />
@@ -75,7 +83,12 @@ export function RecordStage({ rec, problem, hint, disabled, lockedHint, classNam
           showProblem ? 'text-warn' : 'text-muted',
         )}
       >
-        {message ? (showProblem ? `⚠️ ${message}` : message) : null}
+        {showProblem && (
+          <>
+            <ExclamationTriangleIcon aria-hidden="true" className={ICON_INLINE} />{' '}
+          </>
+        )}
+        {message || null}
       </p>
     </div>
   );

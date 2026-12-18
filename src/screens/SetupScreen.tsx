@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeftIcon, PlusIcon, ShuffleIcon } from '@radix-ui/react-icons';
 import { unlockAudio } from '@/audio';
 import {
   CHAIN_TOO_FEW_MESSAGE,
@@ -155,7 +156,7 @@ export default function SetupScreen() {
       top={
         <>
           <Button variant="ghost" size="md" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3 text-lead" aria-label="Back to home">
-            <span aria-hidden="true">←</span> Back
+            <ArrowLeftIcon aria-hidden="true" className="size-[1em] shrink-0" /> Back
           </Button>
           <h1 className="font-display text-lead font-bold">{chain ? 'New chain' : 'New game'}</h1>
         </>
@@ -211,7 +212,7 @@ export default function SetupScreen() {
               Players <span className="tabular-nums">({draft.players.length}/{MAX_PLAYERS})</span>
             </h2>
             {teams && (
-              <Button variant="secondary" size="md" onClick={() => update((d) => shuffleTeams(d))} icon="🔀" className="px-3">
+              <Button variant="secondary" size="md" onClick={() => update((d) => shuffleTeams(d))} icon={<ShuffleIcon className="size-5" />} className="px-3">
                 Shuffle teams
               </Button>
             )}
@@ -259,7 +260,7 @@ export default function SetupScreen() {
 
         {teams && <p className="text-note text-muted">Tap a face to switch teams.</p>}
 
-        <Button variant="secondary" block onClick={add} disabled={full} icon="＋">
+        <Button variant="secondary" block onClick={add} disabled={full} icon={<PlusIcon className="size-6" />}>
           {full ? `${MAX_PLAYERS} players max` : 'Add player'}
         </Button>
       </section>

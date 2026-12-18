@@ -49,9 +49,9 @@ export function chainShareMeta(starter: string, last: string): ShareMeta {
   return {
     filename: chainShareFilename(starter, last),
     title: 'BackWords chain',
-    text: `${starter} → … → ${last}: how far did it drift? 🦜`,
+    text: `${starter} → … → ${last}: how far did it drift?`,
   };
 }
 
-/** Names longer than this drop the "said ▶" tail in the footer so the label never wraps at 360px. */
+/** Names longer than this drop the "said" before the play icon in the footer so the label never wraps at 360px. */
 export const HEAR_LABEL_FULL_MAX = 10;

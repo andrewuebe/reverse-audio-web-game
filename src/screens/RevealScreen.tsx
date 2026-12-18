@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { ArrowRightIcon, CheckIcon, QuestionMarkIcon, SpeakerLoudIcon } from '@radix-ui/react-icons';
 import { usePlayback } from '@/audio';
 import { PlayButton, PlayIcon } from '@/components/audio';
 import { getCurrentTurn, getTurnClips, getTurnPeople, useGame, type Verdict } from '@/game';
-import { BigTitle, Button, Card, Pill, Screen, cx } from '@/components/ui';
+import { BigTitle, Button, Card, ICON_INLINE, Pill, Screen, cx } from '@/components/ui';
 import { TurnHeader, useStopPlaybackOnUnmount } from '@/components/turn';
 
 type Step = 1 | 2 | 3;
@@ -55,7 +56,14 @@ function StepDots({ step }: { step: Step }) {
       {STEPS.map(({ n, label }) => (
         <li key={n} aria-current={n === step ? 'step' : undefined}>
           <Pill tone={n === step ? 'secondary' : 'neutral'} className={cx(n < step && 'opacity-70')}>
-            {n < step ? `✓ ${label}` : `${n}. ${label}`}
+            {n < step ? (
+              <>
+                <CheckIcon aria-hidden="true" className="size-[1em] shrink-0" />
+                {label}
+              </>
+            ) : (
+              `${n}. ${label}`
+            )}
           </Pill>
         </li>
       ))}
@@ -107,7 +115,9 @@ export default function RevealScreen() {
     body = (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-4 text-center short:gap-3">
         <BigTitle size={heroSize}>Here’s {bName} flipped back…</BigTitle>
-        <p className="text-lead text-muted">Everyone listen closely 👂</p>
+        <p className="text-lead text-muted">
+          Everyone listen closely <SpeakerLoudIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-secondary')} />
+        </p>
         <PlayButton
           buffer={clips.imitationReversed}
           label="Play again"
@@ -125,7 +135,8 @@ export default function RevealScreen() {
     );
     actions = (
       <Button variant="secondary" block onClick={() => setStep(2)}>
-        Skip to the guess →
+        Skip to the guess
+        <ArrowRightIcon aria-hidden="true" className="size-6 shrink-0" />
       </Button>
     );
   } else if (step === 2) {
@@ -133,9 +144,12 @@ export default function RevealScreen() {
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-4 text-center short:gap-3">
         <p
           aria-hidden="true"
-          className="text-mega leading-none short:text-[3.5rem] tiny:text-5xl motion-safe:animate-pop-in"
+          className="flex text-mega leading-none short:text-[3.5rem] tiny:text-5xl motion-safe:animate-pop-in"
         >
-          🤔
+          {/* A lavender disc exactly one line (1em) tall, so the step is the height it was. */}
+          <span className="flex size-[1em] items-center justify-center rounded-full bg-secondary/15 text-secondary">
+            <QuestionMarkIcon className="size-[0.62em]" />
+          </span>
         </p>
         <BigTitle size={heroSize}>{bName}, what’s the phrase?</BigTitle>
         <p className="font-brand text-title tracking-normal pr-[0.08em] text-secondary">Say it out loud!</p>
@@ -176,7 +190,15 @@ export default function RevealScreen() {
               original.isPlaying ? 'text-secondary' : 'text-muted',
             )}
           >
-            {original.isPlaying ? '🔊 Playing the original…' : phrase ? `${a} said` : 'The secret phrase'}
+            {original.isPlaying ? (
+              <>
+                <SpeakerLoudIcon aria-hidden="true" className={ICON_INLINE} /> Playing the original…
+              </>
+            ) : phrase ? (
+              `${a} said`
+            ) : (
+              'The secret phrase'
+            )}
           </p>
           {phrase ? (
             <p className={cx('font-quote text-balance [overflow-wrap:anywhere]', phraseSize)}>

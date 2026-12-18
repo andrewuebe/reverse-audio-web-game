@@ -1,5 +1,6 @@
 'use client';
 
+import { PersonIcon } from '@radix-ui/react-icons';
 import type { Mode } from '@/game';
 import { cx } from '@/components/ui';
 
@@ -8,13 +9,14 @@ export interface ModeToggleProps {
   onChange: (mode: Mode) => void;
 }
 
-const OPTIONS: { mode: Mode; emoji: string; label: string }[] = [
-  { mode: 'solo', emoji: '🙋', label: 'Solo' },
-  { mode: 'teams', emoji: '👯', label: 'Teams' },
+// Radix has no "people" icon: Solo is one person, Teams two overlapping.
+const OPTIONS: { mode: Mode; people: 1 | 2; label: string }[] = [
+  { mode: 'solo', people: 1, label: 'Solo' },
+  { mode: 'teams', people: 2, label: 'Teams' },
 ];
 
 /**
- * Two compact radio rows side by side (56px, emoji inline). Selected = lavender tint +
+ * Two compact radio rows side by side (56px, icon inline). Selected = lavender tint +
  * secondary border + filled radio dot (spec 16: selection is lavender, never accent).
  */
 export function ModeToggle({ value, onChange }: ModeToggleProps) {
@@ -36,8 +38,12 @@ export function ModeToggle({ value, onChange }: ModeToggleProps) {
               checked ? 'border-secondary bg-secondary/15' : 'border-line-soft bg-bg hover:bg-surface',
             )}
           >
-            <span aria-hidden="true" className="shrink-0 text-[1.5rem] leading-none max-[379px]:text-[1.25rem]">
-              {o.emoji}
+            <span
+              aria-hidden="true"
+              className={cx('flex shrink-0 text-[1.5rem] leading-none max-[379px]:text-[1.25rem]', checked && 'text-secondary')}
+            >
+              <PersonIcon className="size-[1em]" />
+              {o.people === 2 && <PersonIcon className="-ml-[0.45em] size-[1em]" />}
             </span>
             <span className="min-w-0 flex-1 whitespace-nowrap">{o.label}</span>
             <span

@@ -17,8 +17,8 @@ export interface ButtonProps extends ComponentProps<'button'> {
   /** Stretch to full width. */
   block?: boolean;
   /**
-   * Optional leading icon (decorative; give the button text or aria-label). Emoji/text icons
-   * are sized relative to the label (1.15em); SVG icons keep the size class you give them.
+   * Optional leading icon (decorative; give the button text or aria-label). SVG icons keep the
+   * size class you give them: `size-5` on md, `size-6` on lg, `size-7 short:size-6` on xl.
    */
   icon?: ReactNode;
 }

@@ -9,3 +9,4 @@ export { Sheet, type SheetProps } from './Sheet';
 export { Avatar, type AvatarProps } from './Avatar';
 export { AVATAR_COLORS, avatarColor, avatarColorIndex, avatarInitial } from './avatarColor';
 export { cx } from './cx';
+export { ICON_INLINE } from './iconClass';

@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowLeftIcon, CheckIcon, CircleBackslashIcon, ExclamationTriangleIcon, GlobeIcon, HandIcon, LinkBreak2Icon, LockClosedIcon, ReloadIcon } from '@radix-ui/react-icons';
 import { getMicPermission, requestMic, unlockAudio, type MicErrorReason } from '@/audio';
 import { useGame } from '@/game';
 import { track } from '@/lib/track';
+import { MicIcon } from '@/components/audio';
 import { Button, Screen, cx } from '@/components/ui';
 import { DeniedHelp, useBrowserInfo } from '@/components/onboarding';
 
@@ -50,12 +52,12 @@ export default function MicPrimerScreen() {
       fit={!failed}
       top={
         <Button variant="ghost" size="md" onClick={() => dispatch({ type: 'QUIT' })} className="-ml-3 px-3 text-lead">
-          <span aria-hidden="true">←</span> Home
+          <ArrowLeftIcon aria-hidden="true" className="size-[1em] shrink-0" /> Home
         </Button>
       }
       bodyClassName="items-center text-center"
       actions={
-        <Button size="xl" block onClick={turnOn} disabled={status === 'asking'} icon={failed ? '🔁' : '🎤'}>
+        <Button size="xl" block onClick={turnOn} disabled={status === 'asking'} icon={failed ? <ReloadIcon className="size-7 short:size-6" /> : <MicIcon className="size-7 short:size-6" />}>
           {status === 'asking' ? 'Tap “Allow”…' : failed ? 'Try again' : 'Turn on the mic'}
         </Button>
       }
@@ -72,8 +74,8 @@ export default function MicPrimerScreen() {
           {!failed && (
             <span className="pointer-events-none absolute -inset-[3px] rounded-full text-secondary motion-safe:animate-pulse-ring" />
           )}
-          <span className={cx('leading-none', failed ? 'text-[3rem] short:text-[2.5rem]' : 'text-[4rem] short:text-[2.75rem]')}>
-            {copy.emoji}
+          <span className={cx('flex leading-none', failed ? 'text-[3rem] short:text-[2.5rem]' : 'text-[4rem] text-navy short:text-[2.75rem]')}>
+            {copy.icon}
           </span>
         </div>
 
@@ -90,8 +92,8 @@ export default function MicPrimerScreen() {
           <ul className="flex w-full flex-col gap-3 rounded-card border-2 border-line bg-surface-2 p-5 text-left short:gap-2 short:p-4">
             {PERKS.map((perk) => (
               <li key={perk.text} className="flex items-center gap-3 text-body">
-                <span aria-hidden="true" className="w-7 shrink-0 text-center text-[1.5rem] leading-none">
-                  {perk.emoji}
+                <span aria-hidden="true" className="flex w-7 shrink-0 justify-center text-[1.5rem] leading-none">
+                  {perk.icon}
                 </span>
                 {perk.text}
               </li>
@@ -108,34 +110,34 @@ export default function MicPrimerScreen() {
 
 // One line each at 360px wide (spec 09).
 const PERKS = [
-  { emoji: '🎙️', text: 'Clips are 5 seconds max.' },
-  { emoji: '🔒', text: 'Nothing gets uploaded.' },
-  { emoji: '👆', text: 'Tap Allow when asked.' },
+  { icon: <MicIcon className="size-[1em] text-rec" />, text: 'Clips are 5 seconds max.' },
+  { icon: <LockClosedIcon className="size-[1em] text-success" />, text: 'Nothing gets uploaded.' },
+  { icon: <HandIcon className="size-[1em] text-secondary" />, text: 'Tap Allow when asked.' },
 ] as const;
 
-const COPY: Record<Exclude<Status, 'checking' | 'asking'>, { emoji: string; title: string; body: string }> = {
+const COPY: Record<Exclude<Status, 'checking' | 'asking'>, { icon: ReactNode; title: string; body: string }> = {
   idle: {
-    emoji: '🎤',
+    icon: <MicIcon className="size-[1em]" />,
     title: 'Lend us your voice',
     body: 'We need the mic to record you and flip it backwards.',
   },
   denied: {
-    emoji: '🙉',
+    icon: <CircleBackslashIcon className="size-[1em]" />,
     title: 'The mic is blocked',
     body: 'No worries, you can switch it back on in a few taps:',
   },
   unsupported: {
-    emoji: '🧭',
+    icon: <GlobeIcon className="size-[1em]" />,
     title: 'This browser can’t use the mic',
     body: 'BackWords needs a secure (https) page in an up-to-date browser. Try opening it in Safari or Chrome.',
   },
   'no-device': {
-    emoji: '🔌',
+    icon: <LinkBreak2Icon className="size-[1em]" />,
     title: 'No mic found',
     body: 'Connect a microphone or headset, then try again.',
   },
   error: {
-    emoji: '😵‍💫',
+    icon: <ExclamationTriangleIcon className="size-[1em]" />,
     title: 'The mic hiccuped',
     body: 'Something went wrong starting the mic. Close other apps that might be using it, then try again.',
   },
@@ -156,7 +158,14 @@ function CopyLinkButton() {
         }
       }}
     >
-      {copied ? 'Link copied ✓' : 'Copy link to this page'}
+      {copied ? (
+        <>
+          Link copied
+          <CheckIcon aria-hidden="true" className="size-6 shrink-0 text-success" />
+        </>
+      ) : (
+        'Copy link to this page'
+      )}
     </Button>
   );
 }

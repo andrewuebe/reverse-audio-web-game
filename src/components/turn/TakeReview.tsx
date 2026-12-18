@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { ReloadIcon } from '@radix-ui/react-icons';
 import { PlayButton, Waveform } from '@/components/audio';
 import { Button, Card, cx } from '@/components/ui';
 
@@ -29,6 +30,8 @@ export interface TakeActionsProps {
   buffer: AudioBuffer;
   playLabel: string;
   confirmLabel: string;
+  /** Decorative icon after the confirm label (size it like the xl label: `size-7 short:size-6`). */
+  confirmIcon?: ReactNode;
   onRetake: () => void;
   onConfirm: () => void;
 }
@@ -38,17 +41,18 @@ export interface TakeActionsProps {
  * confirm button (the screen's only accent, lowest). Row buttons use the compact type
  * size so labels never wrap in a 154px column, but keep the 56px tap height.
  */
-export function TakeActions({ buffer, playLabel, confirmLabel, onRetake, onConfirm }: TakeActionsProps) {
+export function TakeActions({ buffer, playLabel, confirmLabel, confirmIcon, onRetake, onConfirm }: TakeActionsProps) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3 short:gap-2">
         <PlayButton buffer={buffer} label={playLabel} playingLabel="Playing…" size="md" block className="min-h-14!" />
-        <Button variant="secondary" size="md" block onClick={onRetake} icon={<span>↺</span>} className="min-h-14!">
+        <Button variant="secondary" size="md" block onClick={onRetake} icon={<ReloadIcon className="size-5" />} className="min-h-14!">
           Retake
         </Button>
       </div>
       <Button size="xl" block onClick={onConfirm}>
         {confirmLabel}
+        {confirmIcon}
       </Button>
     </>
   );
