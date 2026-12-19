@@ -1,8 +1,24 @@
 // Plays one scripted remote play game through the real API (22 checks) and deletes it afterwards.
-// Usage: node scripts/remote-smoke.mjs https://host   (see docs/remote-play/SETUP.md)
+// Usage: node scripts/remote-smoke.mjs https://host [--expiry <seconds>]   (see docs/remote-play/SETUP.md)
+//
+// --expiry <seconds> is for a preview deployment that has REMOTE_TTL_OVERRIDE_SEC set to the same
+// number. After the scripted game it creates one more game, waits that long plus a margin, and
+// checks the game and its clip both answer 404 (5 more checks).
 import { randomBytes } from 'node:crypto';
-if (!process.argv[2]) { console.error('Usage: node scripts/remote-smoke.mjs https://host'); process.exit(2); }
-const BASE = process.argv[2].replace(/\/+$/, '') + '/api/remote';
+const USAGE = 'Usage: node scripts/remote-smoke.mjs https://host [--expiry <seconds>]';
+const args = process.argv.slice(2);
+let EXPIRY = null;
+const flag = args.indexOf('--expiry');
+if (flag !== -1) {
+  const value = args[flag + 1] ?? '';
+  EXPIRY = /^[1-9]\d{0,5}$/.test(value) ? Number(value) : NaN;
+  args.splice(flag, 2);
+}
+if (args.length !== 1 || args[0].startsWith('--') || Number.isNaN(EXPIRY)) { console.error(USAGE); process.exit(2); }
+const BASE = args[0].replace(/\/+$/, '') + '/api/remote';
+// With the override set, "days left" after the first copy follows the short lifetime, not 48 hours.
+const PLAY_DAYS = EXPIRY === null ? 2 : Math.min(2, Math.max(1, Math.ceil(EXPIRY / 86400)));
+const EXPIRY_MARGIN_SEC = 5;
 const id = () => randomBytes(16).toString('base64url');
 function wav(sec = 1, rate = 24000) {
   const n = Math.round(sec * rate), b = Buffer.alloc(44 + n * 2);
@@ -23,7 +39,7 @@ async function call(method, path, { token, key, round, game, name, body, json } 
   const res = await fetch(BASE + path, { method, headers, body: json ? JSON.stringify(json) : body });
   const type = res.headers.get('content-type') ?? '';
   const data = type.includes('json') ? await res.json() : (await res.arrayBuffer()).byteLength;
-  return { status: res.status, cache: res.headers.get('cache-control'), type, data };
+  return { status: res.status, cache: res.headers.get('cache-control'), type, data, date: Date.parse(res.headers.get('date') ?? '') || Date.now() };
 }
 let fails = 0;
 const check = (label, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) fails++; console.log(ok ? 'ok  ' : 'FAIL', label, ok ? '' : `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
@@ -42,7 +58,7 @@ r = await call('POST', `/games/${G}/attempt`, { token: ANA, key: id(), round: 1,
 check('own sound refused', [r.status, r.data.error], [409, 'own-sound']);
 const benKey = id();
 r = await call('POST', `/games/${G}/attempt`, { token: BEN, key: benKey, round: 1, name: 'Ben', body: wav(0.5) });
-check('copy claims seat 2', [r.status, r.data.seat, r.data.view.phase, r.data.view.daysLeft], [200, 2, 'open', 2]);
+check('copy claims seat 2', [r.status, r.data.seat, r.data.view.phase, r.data.view.daysLeft], [200, 2, 'open', PLAY_DAYS]);
 r = await call('POST', `/games/${G}/attempt`, { token: BEN, key: benKey, round: 1, body: wav(0.5) });
 check('retry is a duplicate', [r.status, r.data.view.v], [200, 2]);
 r = await call('GET', `/games/${G}/clips/${o1}`);
@@ -80,5 +96,32 @@ r = await call('DELETE', `/games/${G}`, { token: ANA });
 check('player deletes', r.status, 200);
 r = await call('GET', `/games/${G}`, { token: ANA });
 check('gone after delete', [r.status, r.data.error], [404, 'gone']);
+
+if (EXPIRY !== null) {
+  // One more game, left alone until its lifetime runs out. Nothing deletes it: only the database's own expiry can.
+  const X = id(), DEE = id();
+  r = await call('POST', '/games', { game: X, token: DEE, key: id(), body: wav() });
+  check('expiry: create', r.status, 201);
+  const clip = r.data.view?.rounds[0].original;
+  // Time left as the server sees it, so a wrong clock on this machine does not matter.
+  const leftSec = r.status === 201 ? (r.data.view.expiresAt - r.date) / 1000 : NaN;
+  const overrideActive = leftSec > 0 && leftSec <= EXPIRY + 2;
+  check(`expiry: game is set to last ${EXPIRY} s`, overrideActive, true);
+  if (!overrideActive) {
+    console.log(`     The server gave this game about ${Math.round(leftSec)} s. REMOTE_TTL_OVERRIDE_SEC is not ${EXPIRY} on this deployment`);
+    console.log('     (not set, not redeployed since it was set, or this is production, where it is ignored). Not waiting.');
+    if (r.status === 201) await call('DELETE', `/games/${X}`, { token: DEE });
+  } else {
+    r = await call('GET', `/games/${X}/clips/${clip}`, { token: DEE });
+    check('expiry: clip plays before expiry', [r.status, r.type], [200, 'audio/wav']);
+    const waitSec = Math.ceil(leftSec) + EXPIRY_MARGIN_SEC;
+    console.log(`     waiting ${waitSec} s for the game to expire...`);
+    await new Promise((resolve) => setTimeout(resolve, waitSec * 1000));
+    r = await call('GET', `/games/${X}`, { token: DEE });
+    check('expiry: game is gone', [r.status, r.data.error], [404, 'gone']);
+    r = await call('GET', `/games/${X}/clips/${clip}`, { token: DEE });
+    check('expiry: clip is gone', [r.status, r.data.error], [404, 'gone']);
+  }
+}
 console.log(fails === 0 ? 'ALL PASSED' : `${fails} FAILED`);
 process.exit(fails === 0 ? 0 : 1);

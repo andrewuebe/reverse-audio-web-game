@@ -357,6 +357,32 @@ describe('viewFor', () => {
     expect(viewFor(game, BEN, game.expiresAt - 1).daysLeft).toBe(1);
   });
 
+  it('uses the lifetimes it is handed, and the view follows the stored expiry', () => {
+    const short = { inviteMs: 90_000, playMs: 30_000 };
+    const create = { id: 'game', now: T0, tokenHash: ANA, clipId: 'o1', key: 'k-create' };
+    expect(createGame(create).game.expiresAt).toBe(T0 + INVITE_TTL_MS);
+
+    const invited = createGame(create, short).game;
+    expect(invited.expiresAt).toBe(T0 + 90_000);
+    expect(viewFor(invited, ANA, T0)).toMatchObject({ expiresAt: T0 + 90_000, daysLeft: 1 });
+
+    const copied = accepted(
+      submitAttempt(invited, { now: T0 + 1000, tokenHash: BEN, round: 1, clipId: 'a1', key: 'k-a1' }, short),
+    ).game;
+    expect(copied.expiresAt).toBe(T0 + 1000 + 30_000);
+
+    const served = accepted(
+      submitOriginal(copied, { now: T0 + 2000, tokenHash: BEN, round: 2, clipId: 'o2', key: 'k-o2' }, short),
+    ).game;
+    expect(served.expiresAt).toBe(T0 + 2000 + 30_000);
+    expect(viewFor(served, ANA, T0 + 2000)).toMatchObject({ expiresAt: served.expiresAt, daysLeft: 1 });
+    expect(rejected(submitAttempt(served, { now: served.expiresAt, tokenHash: ANA, round: 2, clipId: 'a2', key: 'k-a2' }, short))).toBe('gone');
+
+    // A seat move keeps whatever expiry the game already has.
+    const moved = accepted(moveSeat(served, { now: T0 + 3000, seat: 1, tokenHash: 'hash-ana-2' })).game;
+    expect(moved.expiresAt).toBe(served.expiresAt);
+  });
+
   it('never leaks token hashes or idempotency keys', () => {
     const text = JSON.stringify(viewFor(answeredGame(), BEN, T0 + 2 * HOUR));
     expect(text).not.toContain(ANA);

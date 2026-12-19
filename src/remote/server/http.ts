@@ -8,6 +8,7 @@
  *   x-bw-name    display name, URI-encoded      x-bw-prompt  idea-card phrase, URI-encoded
  */
 import { MAX_CLIP_BYTES } from '../types';
+import { lifetimesFromEnv } from './lifetimes';
 import { MemoryStore } from './memoryStore';
 import type { Deps, ServiceResult, WriteMeta } from './service';
 import type { GameStore } from './store';
@@ -55,7 +56,7 @@ export async function handle(request: Request, run: (deps: Deps) => Promise<Serv
   const store = pickStore();
   if (!store) return json(503, { error: 'unavailable', detail: 'not-configured' });
   try {
-    return respond(await run({ store, now: Date.now(), ip: callerIp(request) }));
+    return respond(await run({ store, now: Date.now(), ip: callerIp(request), lifetimes: lifetimesFromEnv() }));
   } catch {
     // Deliberately not logged with details: errors here can carry ids.
     console.error('remote play: storage request failed');

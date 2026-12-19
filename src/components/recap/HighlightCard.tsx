@@ -192,7 +192,7 @@ export function HighlightCard({
               {feedback && <span className={feedback.tone === 'success' ? 'text-success' : 'text-danger'}>{feedback.text}</span>}
             </p>
             {privacyNote && (
-              <p className="mt-2 text-center text-body text-muted">Clips stay on this phone unless you share them.</p>
+              <p className="mt-2 text-center text-body text-muted">Clips from this game stay on this phone unless you share them.</p>
             )}
           </div>
         </>

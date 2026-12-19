@@ -24,9 +24,9 @@
 
 The status column is maintained by the orchestrator session. All packages were completed on 2026-12-13; the orchestrator then re-ran typecheck, lint, tests and the production build, and played a full 2-player quick-play game through to the recap and "Play again" in a browser with `?fakemic=1` (no console errors).
 
-## Remote play (Back & Forth), planned
+## Remote play (Back & Forth), built, not yet tested on phones
 
-Approved by the owner on 2026-12-18; in progress. R0 (real-device spike) passed: [remote-play/R0-SPIKE.md](remote-play/R0-SPIKE.md). R1 (contract, rules, WAV checks) is in `src/remote/`. R2 (backend) is in `src/remote/server/` and `src/app/api/remote/`; it needs a database, see [remote-play/SETUP.md](remote-play/SETUP.md). R3 to R6 are not built, so nothing is playable yet. Requirements, technical design and work packages: [remote-play/PRD.md](remote-play/PRD.md). Owner's brief: [remote-play/BRIEF.md](remote-play/BRIEF.md). Specialist papers: [remote-play/discussion/](remote-play/discussion/).
+Approved by the owner on 2026-12-18. R0 (real-device spike) passed: [remote-play/R0-SPIKE.md](remote-play/R0-SPIKE.md). R1 (contract, rules, WAV checks) is in `src/remote/`. R2 (backend) is in `src/remote/server/` and `src/app/api/remote/`; it needs a database, see [remote-play/SETUP.md](remote-play/SETUP.md). R3 (client engine) is in `src/remote/client/`, R4 and R5 (screens) in `src/remote/ui/` with the route at `/r`, and R6 added the privacy page (`/privacy`), service worker version 3 and the deletion proof. Still to do before friends play: a real-phone pass, a check against the real database, and a contact address on the privacy page. Requirements, technical design and work packages: [remote-play/PRD.md](remote-play/PRD.md). Owner's brief: [remote-play/BRIEF.md](remote-play/BRIEF.md). Specialist papers: [remote-play/discussion/](remote-play/discussion/).
 
 ## Chain format work packages
 

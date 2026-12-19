@@ -18,6 +18,7 @@ import {
   submitAttempt,
   submitOriginal,
   viewFor,
+  type Lifetimes,
 } from '../rules';
 import {
   MAX_CLIP_BYTES,
@@ -39,6 +40,8 @@ export interface Deps {
   now: number;
   /** Caller's address, used only as a hashed rate-limit key that expires within the hour. */
   ip: string;
+  /** Shortened lifetimes for a preview deployment (`lifetimes.ts`). Omitted: the PRD's 7 days and 48 hours. */
+  lifetimes?: Lifetimes;
 }
 
 export type ServiceError =
@@ -181,15 +184,18 @@ export async function createRemoteGame(
 
   const tokenHash = hashToken(meta.token);
   const clipId = newId();
-  const created = createGame({
-    id,
-    now: deps.now,
-    tokenHash,
-    clipId,
-    key: meta.key,
-    name: cleanName(meta.name),
-    promptText: cleanPrompt(meta.promptText),
-  });
+  const created = createGame(
+    {
+      id,
+      now: deps.now,
+      tokenHash,
+      clipId,
+      key: meta.key,
+      name: cleanName(meta.name),
+      promptText: cleanPrompt(meta.promptText),
+    },
+    deps.lifetimes,
+  );
   const stored = await deps.store.commit({
     game: created.game,
     expectedV: 0,
@@ -251,16 +257,12 @@ async function submit(
   const { key } = meta;
   return write(deps, id, tokenHash, clip, (game) =>
     kind === 'attempt'
-      ? submitAttempt(game, { now: deps.now, tokenHash, round, clipId: clip.id, key, name })
-      : submitOriginal(game, {
-          now: deps.now,
-          tokenHash,
-          round,
-          clipId: clip.id,
-          key,
-          name,
-          promptText: cleanPrompt(meta.promptText),
-        }),
+      ? submitAttempt(game, { now: deps.now, tokenHash, round, clipId: clip.id, key, name }, deps.lifetimes)
+      : submitOriginal(
+          game,
+          { now: deps.now, tokenHash, round, clipId: clip.id, key, name, promptText: cleanPrompt(meta.promptText) },
+          deps.lifetimes,
+        ),
   );
 }
 

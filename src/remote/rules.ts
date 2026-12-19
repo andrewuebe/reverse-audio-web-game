@@ -28,6 +28,19 @@ import {
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
+/**
+ * The two lifetimes of PRD L1. Passed in rather than read here so this module stays pure; the
+ * server may hand in shorter ones on a preview deployment (see `server/lifetimes.ts`).
+ */
+export interface Lifetimes {
+  /** How long a first invite nobody has answered is kept. */
+  inviteMs: number;
+  /** The game's life after each accepted recording, from the first accepted copy on. */
+  playMs: number;
+}
+
+export const DEFAULT_LIFETIMES: Lifetimes = { inviteMs: INVITE_TTL_MS, playMs: PLAY_TTL_MS };
+
 function fail(error: RuleError): { ok: false; error: RuleError } {
   return { ok: false, error };
 }
@@ -73,14 +86,14 @@ export interface CreateInput {
 }
 
 /** Seat 1 sends sound 1. The game starts in `copy` with seat 2 unclaimed. */
-export function createGame(input: CreateInput): WriteOutcome {
+export function createGame(input: CreateInput, lifetimes: Lifetimes = DEFAULT_LIFETIMES): WriteOutcome {
   const round: Round = { n: 1, sender: 1, original: input.clipId, sentAt: input.now };
   if (input.promptText) round.promptText = input.promptText;
   const game: RemoteGame = {
     id: input.id,
     v: 1,
     createdAt: input.now,
-    expiresAt: input.now + INVITE_TTL_MS,
+    expiresAt: input.now + lifetimes.inviteMs,
     seats: {
       1: { tokenHash: input.tokenHash, lastKey: input.key, ...(input.name ? { name: input.name } : {}) },
       2: { tokenHash: null },
@@ -114,7 +127,11 @@ function replyBucket(elapsedMs: number): RemoteEvent {
  * The copier's take is accepted: `copy → open`. Claims seat 2 if it was open, deletes the older
  * round (PRD L4) and sets the 48-hour life (PRD L1).
  */
-export function submitAttempt(game: RemoteGame, input: AttemptInput): RuleResult<WriteOutcome> {
+export function submitAttempt(
+  game: RemoteGame,
+  input: AttemptInput,
+  lifetimes: Lifetimes = DEFAULT_LIFETIMES,
+): RuleResult<WriteOutcome> {
   if (isExpired(game, input.now)) return fail('gone');
 
   const held = seatOf(game, input.tokenHash);
@@ -146,7 +163,7 @@ export function submitAttempt(game: RemoteGame, input: AttemptInput): RuleResult
   const next: RemoteGame = {
     ...game,
     v: game.v + 1,
-    expiresAt: input.now + PLAY_TTL_MS,
+    expiresAt: input.now + lifetimes.playMs,
     seats: { ...game.seats, [seat]: seatRecord },
     phase: 'open',
     rounds: [{ ...current, attempt: input.clipId, attemptAt: input.now }],
@@ -168,7 +185,11 @@ export interface OriginalInput {
 }
 
 /** Either seat sends the next sound while none is in play: `open → copy` (PRD SB2). */
-export function submitOriginal(game: RemoteGame, input: OriginalInput): RuleResult<WriteOutcome> {
+export function submitOriginal(
+  game: RemoteGame,
+  input: OriginalInput,
+  lifetimes: Lifetimes = DEFAULT_LIFETIMES,
+): RuleResult<WriteOutcome> {
   if (isExpired(game, input.now)) return fail('gone');
 
   const seat = seatOf(game, input.tokenHash);
@@ -200,7 +221,7 @@ export function submitOriginal(game: RemoteGame, input: OriginalInput): RuleResu
   const next: RemoteGame = {
     ...game,
     v: game.v + 1,
-    expiresAt: input.now + PLAY_TTL_MS,
+    expiresAt: input.now + lifetimes.playMs,
     seats: { ...game.seats, [seat]: seatRecord },
     round: round.n,
     phase: 'copy',

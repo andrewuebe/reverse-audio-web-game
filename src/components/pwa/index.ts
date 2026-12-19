@@ -1,3 +1,3 @@
 export { ServiceWorkerRegistration } from './ServiceWorkerRegistration';
 export { InstallHint, type InstallHintProps } from './InstallHint';
-export { selectCacheUrls } from './cacheUrls';
+export { REMOTE_SHELL, isApiPath, isRemotePath, selectCacheUrls } from './cacheUrls';

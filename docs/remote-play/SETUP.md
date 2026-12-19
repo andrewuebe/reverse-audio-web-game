@@ -58,6 +58,30 @@ If every line fails with status 401 or returns HTML, the preview is behind Verce
 
 If it prints `503`, the variables have not reached the deployment: recheck steps 3 and 4.
 
+## 6. Check that games really expire (optional, preview only)
+
+Waiting 7 days to see an invite disappear is not practical, so the server accepts one test setting: `REMOTE_TTL_OVERRIDE_SEC`, a whole number of seconds that replaces both lifetimes (the 7 days and the 48 hours).
+
+- It is read on the server only, and it is **ignored when `VERCEL_ENV` is `production`**, so production keeps 7 days and 48 hours even if the variable is set there by mistake.
+- It can only shorten. A value longer than a real lifetime leaves that lifetime alone, and anything that is not a whole number of seconds (1 or more) is ignored.
+- While it is set, every game on that deployment is short-lived and the app's "Keeps for N days" line reads 1 day. Do not leave it on.
+
+Steps:
+
+1. Project → Settings → Environment Variables → add `REMOTE_TTL_OVERRIDE_SEC` with value `60`. Tick **Preview only**; leave Production and Development unticked.
+2. Redeploy the preview (step 4), so the new deployment picks the variable up.
+3. Run the check with the same number:
+
+   ```powershell
+   node scripts/remote-smoke.mjs https://YOUR-PREVIEW-ADDRESS --expiry 60
+   ```
+
+   It plays the usual scripted game, then creates one more game, confirms the server gave it a 60-second life, waits about 65 seconds, and checks that the game and its clip both answer `404`. Five extra checks; it should still end with `ALL PASSED`. If the server did not give the game a short life (variable missing, not redeployed, or a production address), the script says so and stops without waiting. Use 30 or more: the scripted game has to finish inside the lifetime.
+4. For the strictest version of the proof, open the database's data browser in the Upstash console after the script ends and search for `rp:g:` and `rp:c:`. Nothing from the run should be there. (A `404` from the API shows the app no longer serves the game; the data browser shows the database no longer holds it.)
+5. **Remove the variable** from the Preview environment and redeploy once more. Games created while it was set keep their short life and disappear on their own.
+
+The same proof also runs with no database on every test run: `src/remote/server/deletionProof.test.ts` plays a three-round game against the in-memory store, lists the stored keys after every step, and checks expiry and End game leave nothing behind.
+
 ## What gets stored
 
 | Key | Holds | Lifetime |

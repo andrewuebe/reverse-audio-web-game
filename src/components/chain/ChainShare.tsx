@@ -62,7 +62,7 @@ export function ChainShare({ build, meta, onStart, onResult }: ChainShareProps) 
         )}
       </p>
       <p className="mt-2 text-center text-note text-muted">
-        <LockClosedIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-success')} /> Only leaves your phone if you share.
+        <LockClosedIcon aria-hidden="true" className={cx(ICON_INLINE, 'text-success')} /> This chain only leaves your phone if you share.
       </p>
     </div>
   );
